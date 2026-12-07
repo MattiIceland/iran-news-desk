@@ -43,7 +43,7 @@ def e(s, digits: bool = True) -> str:
 
 def page_handle() -> tuple[str, str]:
     cfg = load_json(DATA_DIR / "page.json", {}) or {}
-    handle = os.environ.get("NEWS_DESK_HANDLE") or cfg.get("handle") or "@your_page"
+    handle = os.environ.get("NEWS_DESK_HANDLE") or cfg.get("handle") or brand().get("handle") or "@your_page"
     # the crowned Lion and Sun is on every slide; your own file overrides the bundled one
     for p in (DATA_DIR / "emblem.png", SKILL_DIR / brand().get("emblem_file", "assets/lion-sun-crown.png")):
         if p.exists():

@@ -1,8 +1,17 @@
 {
   "_note": "ثابت‌های برند. هشتگ‌های ثابت زیر همه پست‌ها می‌آیند. Instagram حداکثر ۵ هشتگ قبول می‌کند، پس فقط یک هشتگ موضوعی (hashtag_extra) جا دارد.",
-  "hashtags_fixed": ["#جاویدشاه", "#پاینده_ایران", "#JavidShah", "#LongLiveIran"],
+  "hashtags_fixed": [
+    "#جاویدشاه",
+    "#پاینده_ایران",
+    "#JavidShah",
+    "#LongLiveIran"
+  ],
   "max_hashtags": 5,
-  "caption_order": ["en", "fa"],
+  "caption_order": [
+    "en",
+    "fa"
+  ],
   "flag": "crowned-lion-and-sun",
-  "emblem_file": "assets/lion-sun-crown.png"
+  "emblem_file": "assets/lion-sun-crown.png",
+  "handle": "@matthiaskhatibi"
 }
