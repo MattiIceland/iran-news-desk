@@ -32,8 +32,9 @@ body {
 /* crowned Lion and Sun flag: small in the corner of every slide, large on the cover */
 .flagmark { position: absolute; left: var(--pad); top: 64px; width: 150px; height: 86px; display: flex; flex-direction: column; box-shadow: 0 4px 18px rgba(0,0,0,.45); border-radius: 3px; overflow: hidden; }
 .flagmark i { flex: 1; } .flagmark i:nth-child(1){background:var(--green)} .flagmark i:nth-child(2){background:var(--flag-white)} .flagmark i:nth-child(3){background:var(--red)}
-/* the emblem stays inside the white band: crown at the top, the lion's platform on the band's lower edge */
-.flagmark img { position: absolute; left: 50%; top: calc(100% / 3 + 1.5%); height: calc(100% / 3 - 3%); transform: translateX(-50%); }
+/* full crowned emblem across the flag, as on the foundation's flag: crown in the green band, lion in the white,
+   the lion's platform exactly on the white/red line (platform = 80.6% down the emblem), bow in the red */
+.flagmark img { position: absolute; left: 50%; height: 82%; top: calc(200% / 3 - 82% * 0.806); transform: translateX(-50%); }
 .flagmark.big { position: relative; left: auto; top: auto; align-self: center; width: 560px; height: 320px; margin: 10px 0 0; }
 .story .flagmark { top: 230px; }
 /* Lion and Sun ribbon («نور پیروز است») beside the flag on political-prisoner / Javidnam posts */

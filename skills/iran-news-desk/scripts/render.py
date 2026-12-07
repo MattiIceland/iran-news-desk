@@ -63,7 +63,7 @@ def ribbon(post, cls: str) -> str:
 
 
 def flag_emblem(fallback: str) -> str:
-    """Crown over lion and sun, no wreath: sits inside the white band, platform on its lower edge."""
+    """Emblem on the flag: DATA_DIR/flag-emblem.png if you want a different one, else the page emblem."""
     for p in (DATA_DIR / "flag-emblem.png", SKILL_DIR / "assets" / "flag-emblem.png"):
         if p.exists():
             return p.as_uri()
