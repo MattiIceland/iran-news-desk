@@ -73,6 +73,16 @@ def brand() -> dict:
     return load_json(SKILL_DIR / "config" / "brand.json", {}) or {}
 
 
+def source_names(srcs, limit=3):
+    """(fa, en) name pairs, each outlet once: several articles from one outlet count as one source."""
+    out = []
+    for x in srcs:
+        pair = (x.get("name", ""), x.get("name_en") or x.get("name", ""))
+        if pair[0] and pair not in out:
+            out.append(pair)
+    return out[:limit]
+
+
 def compose_caption(post: dict) -> str:
     """Short English caption first, then Persian, then sources, then the fixed hashtags.
     Built from caption_en / caption_fa so the order and hashtags are always the same."""
@@ -83,8 +93,9 @@ def compose_caption(post: dict) -> str:
     blocks = [parts[k] for k in b.get("caption_order", ["en", "fa"]) if parts.get(k)]
     srcs = post.get("sources") or []
     if srcs:
-        en_names = ", ".join(s.get("name_en") or s.get("name", "") for s in srcs[:3])
-        fa_names = "، ".join(s.get("name", "") for s in srcs[:3])
+        uniq = source_names(srcs)
+        en_names = ", ".join(en for _, en in uniq)
+        fa_names = "، ".join(fa for fa, _ in uniq)
         blocks.append(f"Source: {en_names}\nمنبع: {fa_names}")
     tags = list(b.get("hashtags_fixed", []))
     extra = post.get("hashtag_extra")

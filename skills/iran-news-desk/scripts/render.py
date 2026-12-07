@@ -18,7 +18,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import DATA_DIR, SKILL_DIR, brand, compose_caption, fa_digits, jalali_label, load_json, load_post, log_event, post_dir, save_post  # noqa: E402
+from common import DATA_DIR, SKILL_DIR, brand, compose_caption, fa_digits, jalali_label, load_json, load_post, log_event, post_dir, save_post, source_names  # noqa: E402
 
 SIZES = {"carousel": (1080, 1350), "single": (1080, 1350), "story": (1080, 1920), "reel": (1080, 1920)}
 KICKERS_CALM = {"یادبود", "به یاد", "در سوگ"}
@@ -69,11 +69,11 @@ def font_css() -> str:
 
 
 def source_line(post) -> tuple[str, str]:
-    srcs = [x for x in post.get("sources", []) if x.get("name")][:3]
+    srcs = source_names(post.get("sources", []))
     if not srcs:
         return "", ""
-    return ("منبع: " + "، ".join(x["name"] for x in srcs),
-            "Source: " + ", ".join(x.get("name_en") or x["name"] for x in srcs))
+    return ("منبع: " + "، ".join(fa for fa, _ in srcs),
+            "Source: " + ", ".join(en for _, en in srcs))
 
 
 def slide_html(post, s, idx, total, handle, emblem, base: Path) -> str:
