@@ -20,7 +20,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import compose_caption, load_post, log_event, post_dir, reel_file, save_post, slide_files  # noqa: E402
+from common import DATA_DIR, compose_caption, load_post, needs_ribbon, log_event, post_dir, reel_file, save_post, slide_files  # noqa: E402
 
 FPS = 30
 FADE = 0.6
@@ -77,6 +77,10 @@ def main() -> int:
                                   for i, s in enumerate(slides)]
     secs = [float(x) for x in secs][: len(files)]
     music = a.music or cfg.get("music")
+    if not music and cfg.get("music") is not False and needs_ribbon(post):
+        # Javidnam / political-prisoner reels: the page's own theme track, if one is installed
+        found = sorted(p for p in (DATA_DIR / "music").glob("javidnam.*")) if (DATA_DIR / "music").is_dir() else []
+        music = str(found[0]) if found else None
     if music:
         music = str((post_dir(a.id) / music).resolve()) if not Path(music).is_absolute() else music
         if not Path(music).exists():
@@ -93,7 +97,7 @@ def main() -> int:
         cmd += ["-ss", str(float(s.get("start", 0))), "-t", f"{secs[i] + FADE:.2f}", "-i", str(vp)]
     music_in = n + len(clip_in)
     if music:
-        cmd += ["-i", music]
+        cmd += ["-stream_loop", "-1", "-i", music]  # loops if the track is shorter than the reel
 
     parts = []
     for i, d in enumerate(secs):
@@ -122,7 +126,7 @@ def main() -> int:
     parts.append(f"[{last}]fade=t=in:st=0:d=0.4,fade=t=out:st={total - 0.6:.2f}:d=0.6[vout]")
     maps = ["-map", "[vout]"]
     # audio: each clip's own sound at its place in the reel (unless "mute": true), plus optional music
-    alabels = []
+    alabels, clip_audio = [], []
     for i, c in clip_in.items():
         if slides[i].get("mute"):
             continue
@@ -130,15 +134,23 @@ def main() -> int:
                                     "-of", "csv=p=0", str(clips[i])], capture_output=True, text=True).stdout.strip()
         if not has_audio:
             continue
+        clip_audio.append(i)
         at = sum(secs[:i])
         vol = float(slides[i].get("volume", 1.0))
         parts.append(f"[{c}:a]aresample=48000,volume={vol},afade=t=in:d=0.3,afade=t=out:st={max(secs[i] - 0.3, 0):.2f}:d=0.6,"
                      f"atrim=0:{secs[i] + FADE:.2f},adelay={int(at * 1000)}|{int(at * 1000)}[ca{i}]")
         alabels.append(f"[ca{i}]")
     if music:
+        # the music carries the text slides and silent footage; wherever a clip's own sound plays
+        # it drops almost to nothing (music_duck), so it is felt more than heard
         vol = float(cfg.get("music_volume", 0.6))
-        parts.append(f"[{music_in}:a]aresample=48000,volume={vol},afade=t=in:d=1,afade=t=out:st={total - 2:.2f}:d=2,"
-                     f"atrim=0:{total:.2f}[mus]")
+        duck = float(cfg.get("music_duck", 0.04))
+        ramp = 0.5
+        windows = [(sum(secs[:i]), sum(secs[:i]) + secs[i]) for i in clip_audio]
+        gain = "*".join(f"(1-{1 - duck:.3f}*clip((t-{a0 - ramp:.2f})/{ramp},0,1)*clip(({a1 + ramp:.2f}-t)/{ramp},0,1))"
+                        for a0, a1 in windows) or "1"
+        parts.append(f"[{music_in}:a]aresample=48000,atrim=0:{total:.2f},volume={vol},volume='{gain}':eval=frame,"
+                     f"afade=t=in:d=1,afade=t=out:st={total - 2:.2f}:d=2[mus]")
         alabels.append("[mus]")
     if alabels:
         if len(alabels) == 1:
@@ -146,7 +158,6 @@ def main() -> int:
         else:
             parts.append(f"{''.join(alabels)}amix=inputs={len(alabels)}:normalize=0,apad,atrim=0:{total:.2f}[aout]")
         maps += ["-map", "[aout]", "-c:a", "aac", "-b:a", "192k", "-ar", "48000"]
-        music = music or "clip"
     out = reel_file(a.id)
     tmp = out.with_name("reel.tmp.mp4")  # partial files must never look like a finished reel
     cmd += ["-filter_complex", ";".join(parts), *maps, "-c:v", "libx264", "-profile:v", "high",
@@ -162,7 +173,7 @@ def main() -> int:
     post.pop("approval", None)  # a new video voids any earlier approval
     log_event(post, "reel_built", seconds=round(total, 1), music=bool(music))
     save_post(post)
-    print(f"{out}  ({total:.1f}s{', music' if music else ', silent'})")
+    print(f"{out}  ({total:.1f}s{', music: ' + Path(music).name if music else ''}{', clip sound' if clip_audio else ''})")
     return 0
 
 

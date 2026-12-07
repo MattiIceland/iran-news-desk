@@ -22,7 +22,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import (INBOX, POSTS_DIR, SKILL_DIR, brand, load_json, compose_caption, content_hash, ensure_dirs,  # noqa: E402
+from common import (DATA_DIR, INBOX, POSTS_DIR, SKILL_DIR, brand, needs_ribbon, load_json, compose_caption, content_hash, ensure_dirs,  # noqa: E402
                     load_post, log_event, media_files, now_iso, post_dir, save_post, slide_files)
 
 HASHTAG = re.compile(r"(?<!\w)#[\w؀-ۿ_]+")
@@ -206,7 +206,11 @@ def lint(post) -> tuple[list[str], list[str]]:
         if not any(k in en.lower() for k in EN_UNCONFIRMED):
             err.append("unconfirmed story: caption_en must say so («This report has not been independently verified.»)")
     if post.get("format") == "reel" and not post.get("reel", {}).get("music") and not post.get("reel", {}).get("silent_ok"):
-        warn.append("reel has no music file; add one with a licence you hold, or set reel.silent_ok")
+        theme = sorted((DATA_DIR / "music").glob("javidnam.*")) if (DATA_DIR / "music").is_dir() else []
+        if needs_ribbon(post) and not theme:
+            warn.append(f"Javidnam reel: the theme track (Violon, Toneloom) is missing; put it at {DATA_DIR / 'music' / 'javidnam.mp3'}")
+        elif not needs_ribbon(post):
+            warn.append("reel has no music file; add one with a licence you hold, or set reel.silent_ok")
     alltext = cap + " " + json.dumps(slides, ensure_ascii=False)
     m = ETHNIC.search(alltext)
     if m:
