@@ -55,6 +55,7 @@
 | `body` | یک ایده در هر اسلاید، حداکثر ۴۰ کلمه | `title`، `text` (+ `_en`) |
 | `quote` | نقل‌قول کلمه‌به‌کلمه | `text`، `text_en`، `who`، `who_en`، `where`، `source_url` |
 | `memorial` | کارت یادبود اعدام‌شده. آرام، بدون رنگ قرمز. | `name`، `age`، `city`، `date`، `charge`، `text` (+ `_en`)، `photo` (اختیاری) |
+| `portraits` | کارت تصویری اعدام‌شدگان یا در خطر اعدام (الگوی «STATE MURDER BY THE NOOSE»): پس‌زمینه سرمه‌ای، پرچم بالا، قاب طلایی دور هر عکس، مهر قرمز «EXECUTED / اعدام شد» یا «AT RISK / در خطر اعدام». ۱ تا ۶ نفر. | `status` (`executed` یا `at_risk`)، `title`، `subtitle`، `date`، `place`، `footer` (+ `_en`، همه اختیاری؛ پیش‌فرض دارند)، `people[]`: `name`، `name_en`، `note`، `photo` (مسیر در پوشه پست)، `photo_source` (لینک صفحه‌ای که عکس در آن منتشر شده)، `photo_position`؛ `photo_credit` برای خط اعتبار عکس‌ها |
 | `stat` | یک عدد بزرگ با منبع | `number`، `label`، `label_en`، `source`، `source_en` |
 | `recap` | خلاصه فهرستی، همان اسلایدی که اسکرین‌شات می‌شود | `title`، `title_en`، `items[]`، `items_en[]` |
 | `cta` | یک درخواست | `text`، `text_en` |
@@ -64,8 +65,11 @@
 
 ## الگوهای آماده
 
+عکس فقط عکس واقعی و منتشرشده از رسانه یا سازمان حقوق بشری معتبر (نه منابع وابسته به مجاهدین)، با `photo_source`.
+اگر عکس پیدا نشد، کارت با سایه‌نمای ساده و نام ساخته می‌شود. چهره ساختگی یا تولیدشده با هوش مصنوعی هرگز.
+
 - **خبر فوری (تک‌عکس):** cover.
-- **اعدام (کاروسل ۳ تا ۵):** cover (کیکر «اعدام»)، memorial، body (پرونده و اتهام)، stat (آمار امسال)، cta.
+- **اعدام (کاروسل ۳ تا ۵):** cover (کیکر «اعدام»)، portraits (`executed`، یا `at_risk` برای هشدار اعدام)، memorial، body (پرونده و اتهام)، stat (آمار امسال)، cta.
 - **سخنرانی یا بیانیه شاهزاده (کاروسل):** cover، quote، quote، body (زمینه)، recap.
 - **توضیحی (کاروسل ۶ تا ۸):** cover، body×n، recap، cta.
 

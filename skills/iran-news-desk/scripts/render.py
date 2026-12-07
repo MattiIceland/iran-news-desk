@@ -8,6 +8,7 @@ Chrome is found via $CHROME_PATH, then the usual install locations."""
 from __future__ import annotations
 
 import argparse
+import urllib.parse
 import datetime as dt
 import glob
 import html
@@ -105,6 +106,58 @@ def source_line(post) -> tuple[str, str]:
             "Source: " + ", ".join(en for _, en in srcs))
 
 
+# generic head-and-shoulders outline for people with no published photo: never a made-up face
+SILHOUETTE = ("data:image/svg+xml;utf8," + urllib.parse.quote(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 360">'
+    '<rect width="300" height="360" fill="#16233b"/>'
+    '<circle cx="150" cy="138" r="64" fill="#2c3d5c"/>'
+    '<path d="M30 360c0-78 54-128 120-128s120 50 120 128z" fill="#2c3d5c"/></svg>'))
+
+PORTRAIT_DEFAULTS = {
+    "executed": dict(stamp="اعدام شد", stamp_en="EXECUTED", footer="نامشان را فراموش نمی‌کنیم",
+                     footer_en="We will not forget their names"),
+    "at_risk": dict(stamp="در خطر اعدام", stamp_en="AT RISK OF\nEXECUTION", footer="صدایشان باشید",
+                    footer_en="Be their voice"),
+}
+
+
+def portraits_html(post, s, base: Path) -> str:
+    """Memorial / warning cards: a photo (or a plain silhouette) per person, a stamp across each."""
+    status = s.get("status", "at_risk")
+    d = {**PORTRAIT_DEFAULTS.get(status, PORTRAIT_DEFAULTS["at_risk"]), **{k: v for k, v in s.items() if v}}
+    people = s.get("people") or []
+    cards = ""
+    for p in people:
+        ph = p.get("photo")
+        src = (base / ph).resolve().as_uri() if ph else SILHOUETTE
+        pos = p.get("photo_position", "50% 30%")
+        cards += (f'<figure class="pcard{"" if ph else " nophoto"}"><div class="pimg">'
+                  f'<img src="{src}" alt="" style="object-position:{e(pos, digits=False)}">'
+                  f'<div class="stamp"><b>{e(d.get("stamp_en"), digits=False).replace(chr(10), "<br>")}</b><span>{e(d.get("stamp"))}</span></div></div>'
+                  f'<figcaption><div class="pname">{e(p.get("name"))}</div>'
+                  f'<div class="pnameen" dir="ltr">{e(p.get("name_en"), digits=False)}</div>'
+                  + (f'<div class="pnote">{e(p["note"])}</div>' if p.get("note") else "")
+                  + "</figcaption></figure>")
+    n = len(people)
+    cols = 1 if n == 1 else 2 if n in (2, 4) else 3
+    out = f'<h2>{e(d.get("title"))}</h2>' + en(d.get("title_en"), "div", "en h2en")
+    if d.get("subtitle"):
+        out += f'<div class="psub">{e(d["subtitle"])}</div>'
+    if d.get("subtitle_en"):
+        out += f'<div class="psub en2" dir="ltr">{e(d["subtitle_en"], digits=False)}</div>'
+    out += f'<div class="pgrid c{cols} n{n}">{cards}</div>'
+    where = " · ".join(x for x in [e(d.get("date")), e(d.get("place"))] if x)
+    where_en = " · ".join(x for x in [d.get("date_en", ""), d.get("place_en", "")] if x)
+    if where or where_en:
+        out += (f'<div class="pwhere"><span>{where}</span>'
+                + (f'<span class="dot">·</span><span dir="ltr">{e(where_en, digits=False)}</span>' if where_en else "") + "</div>")
+    out += (f'<div class="pfoot"><span dir="ltr">{e(d.get("footer_en"), digits=False)}</span>'
+            f'<span>{e(d.get("footer"))}</span></div>')
+    if d.get("photo_credit"):
+        out += f'<div class="pcredit">{e(d["photo_credit"], digits=False)}</div>'
+    return out
+
+
 def slide_html(post, s, idx, total, handle, emblem, base: Path) -> str:
     t = s.get("type", "body")
     src_fa, src_en = source_line(post)
@@ -144,6 +197,9 @@ def slide_html(post, s, idx, total, handle, emblem, base: Path) -> str:
         inner += en(" · ".join(x for x in [meta_en, f"Charge: {s['charge_en']}" if s.get("charge_en") else ""] if x), "div", "en metaen")
         if s.get("text"):
             inner += f'<p class="text">{e(s["text"])}</p>' + en(s.get("text_en"), "p", "en texten")
+    elif t == "portraits":
+        inner += portraits_html(post, s, base)
+        src_fa = src_en = ""
     elif t == "stat":
         inner += f'<div class="number">{e(s.get("number", ""))}</div><div class="label">{e(s.get("label"))}</div>'
         inner += en(s.get("label_en"), "div", "en labelen")

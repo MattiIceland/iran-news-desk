@@ -30,7 +30,7 @@ URL = re.compile(r"https?://\S+")
 # every Persian text field on a slide needs its English twin <field>_en
 BILINGUAL = {"cover": ["kicker", "title", "subtitle"], "body": ["title", "text"], "quote": ["text"],
              "memorial": ["name", "city", "charge", "text"], "stat": ["label"], "recap": ["title", "items"],
-             "cta": ["text"]}
+             "cta": ["text"], "portraits": ["title", "subtitle", "place", "footer"]}
 EN_UNCONFIRMED = ("unconfirmed", "not been verified", "not independently verified", "could not be verified")
 # the page never labels people by ethnicity: everyone is Iranian (see config/voice.md)
 ETHNIC = re.compile(r"(شهروند|زندانی|فعال|جوان|زن|مرد|کولبر|سوخت‌بر|معترض|هموطن)(ان|ی)?\s+(بلوچ|کرد|ترک|عرب|لر|ترکمن|آذری)"
@@ -130,6 +130,20 @@ def lint(post) -> tuple[list[str], list[str]]:
             if s.get("type") == "memorial" and not s.get("name"):
                 err.append("memorial slide without a name")
     for i, s in enumerate(slides, 1):
+        if s.get("type") == "portraits":
+            people = s.get("people") or []
+            if not 1 <= len(people) <= 6:
+                err.append(f"slide {i}: portraits needs 1 to 6 people")
+            if s.get("status", "at_risk") not in ("executed", "at_risk"):
+                err.append(f"slide {i}: portraits status must be «executed» or «at_risk»")
+            for p in people:
+                if not p.get("name") or not p.get("name_en"):
+                    err.append(f"slide {i}: every person needs «name» and «name_en»")
+                if p.get("photo"):
+                    if not (post_dir(post["id"]) / p["photo"]).exists():
+                        err.append(f"slide {i}: photo {p['photo']} not found in the post folder")
+                    if not p.get("photo_source"):
+                        err.append(f"slide {i}: {p.get('name_en')}: a photo needs «photo_source» (the page it was published on)")
         if s.get("type") == "quote":
             if not s.get("who") or not s.get("where"):
                 err.append(f"slide {i}: quote needs «who» and «where» (channel + date)")

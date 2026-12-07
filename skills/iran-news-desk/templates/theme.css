@@ -96,3 +96,40 @@ p.text { font-size: 42px; line-height: 1.8; white-space: pre-line; }
 
 .cta { justify-content: center; }
 .cta p.text { font-size: 60px; font-weight: 900; line-height: 1.6; text-align: center; }
+
+/* portraits: photo cards for people executed or at risk of execution, in the page's own style */
+.portraits { padding-bottom: 118px; }
+.portraits h2 { margin-bottom: 30px; }
+.portraits .h2en { margin-bottom: 8px; }
+.psub { font-size: 32px; line-height: 1.4; color: var(--muted); font-weight: 700; }
+.psub.en2 { font-size: 26px; font-weight: 400; direction: ltr; text-align: right; }
+.pgrid { display: grid; gap: 18px 22px; margin-top: 26px; width: 100%; justify-content: center; }
+.pgrid.c1 { grid-template-columns: 460px; }
+.pgrid.c2 { grid-template-columns: repeat(2, 410px); }
+.pgrid.c3 { grid-template-columns: repeat(3, 272px); }
+.pcard { display: flex; flex-direction: column; text-align: center; }
+.pimg { position: relative; overflow: hidden; border: 3px solid var(--gold); border-radius: 6px; background: #1a1b1f; aspect-ratio: 5 / 6; }
+.pgrid.c3.n6 .pimg, .pgrid.c3.n5 .pimg { aspect-ratio: 7 / 6; }
+.pgrid.c3.n3 .pimg { aspect-ratio: 3 / 4; }
+.pgrid.c2.n4 .pimg { aspect-ratio: 4 / 3; }
+.pgrid.c1 .pimg, .pgrid.c2.n2 .pimg { aspect-ratio: 4 / 5; }
+.pimg img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.stamp { position: absolute; left: 50%; top: 58%; transform: translate(-50%, -50%) rotate(-14deg); border: 5px double #e0141b;
+  color: #e0141b; padding: 4px 12px 6px; background: rgba(255,255,255,.08); display: flex; flex-direction: column; align-items: center;
+  line-height: 1.05; white-space: nowrap; }
+.pcard:not(.nophoto) .stamp { background: rgba(255,255,255,.42); }
+.stamp b { font-weight: 900; font-size: 42px; letter-spacing: 2px; direction: ltr; text-align: center; line-height: 1.02; }
+.stamp span { font-weight: 900; font-size: 32px; }
+.pgrid.c3 .stamp b { font-size: 30px; } .pgrid.c3 .stamp span { font-size: 23px; }
+figcaption { padding-top: 8px; }
+.pname { font-weight: 900; font-size: 34px; line-height: 1.25; }
+.pnameen { font-weight: 700; font-size: 24px; line-height: 1.2; color: #d8d4cb; }
+.pnote { font-size: 23px; color: var(--muted); margin-top: 2px; line-height: 1.3; }
+.pgrid.c3 .pname { font-size: 28px; } .pgrid.c3 .pnameen { font-size: 20px; } .pgrid.c3 .pnote { font-size: 20px; }
+.pwhere { margin-top: auto; font-size: 28px; color: var(--muted); display: flex; gap: 12px; }
+.pfoot { margin-top: 6px; display: flex; flex-direction: row-reverse; justify-content: flex-end; gap: 18px; align-items: baseline; font-weight: 900; font-size: 36px; line-height: 1.35; color: var(--gold); }
+.pfoot span[dir=ltr] { font-size: 28px; text-align: right; }
+.pcredit { font-size: 20px; color: var(--muted); direction: ltr; text-align: right; margin-top: 6px; }
+/* keep faces visible: the stamp sits on the lower part of a real photo */
+.pcard:not(.nophoto) .stamp { top: 80%; }
+.pgrid.c3.n6 .pcard:not(.nophoto) .stamp, .pgrid.c3.n5 .pcard:not(.nophoto) .stamp { top: 82%; transform: translate(-50%, -50%) rotate(-10deg) scale(.82); }
