@@ -121,7 +121,7 @@ Claude سرنخ‌ها را جمع می‌کند، فهرست را نشان می
 | `config/sources.json` | فیدها، سطح اعتبار منبع‌ها و کلمات کلیدی هر موضوع |
 | `templates/theme.css` | ظاهر اسلایدها. برای تغییر هویت بصری فقط این فایل را عوض کنید. |
 | `config/brand.json` | هشتگ‌های ثابت، ترتیب کپشن، فایل نشان |
-| `assets/lion-sun-crown.png` | نشان شیر و خورشید تاج‌دار (CC0، منبع در ATTRIBUTION.md) |
+| `assets/lion-sun-crown.png` | نشان شیر و خورشید تاج‌دار (نشان خود مهر پهلوی، توضیح در ATTRIBUTION.md) |
 | `scripts/` | `fetch_news`، `desk`، `render`، `make_reel`، `telegram_approval`، `publish_instagram` |
 
 ## اسکیل‌های همراه پیشنهادی

@@ -110,6 +110,13 @@ python3 scripts/render.py <id>
 
 ### ۵. فرستادن برای تأیید
 
+**همیشه فایل‌ها را در Google Drive هم بگذار.** اگر ابزار Google Drive در دسترس است، بعد از هر رندر در
+پوشه `Iran News Desk/<تاریخ>/<post-id>` در My Drive کاربر این‌ها را آپلود کن: همه اسلایدها
+(`out/slide-*.png`)، ویدیو اگر هست (`out/reel.mp4`)، کپشن کامل (`caption.txt`) و یک تصویر پیش‌نمایش.
+پوشه را اگر نیست بساز (نام پوشه اصلی در `config/brand.json` → `drive_folder`). اگر پست دوباره رندر شد،
+نسخه جدید را بگذار و قدیمی را با پسوند `-old` نام‌گذاری نکن؛ فقط به کاربر بگو کدام نسخه تازه است.
+لینک پوشه را به کاربر بده. آپلود در Drive تأیید یا انتشار نیست.
+
 ```bash
 python3 scripts/desk.py show <id>                    # خلاصه برای کاربر
 python3 scripts/telegram_approval.py send --all      # اگر تلگرام تنظیم شده
