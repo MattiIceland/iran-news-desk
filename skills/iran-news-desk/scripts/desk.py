@@ -30,7 +30,7 @@ URL = re.compile(r"https?://\S+")
 # every Persian text field on a slide needs its English twin <field>_en
 BILINGUAL = {"cover": ["kicker", "title", "subtitle"], "body": ["title", "text"], "quote": ["text"],
              "memorial": ["name", "city", "charge", "text"], "stat": ["label"], "recap": ["title", "items"],
-             "cta": ["text"], "portraits": ["title", "subtitle", "place", "footer"], "photo": ["title", "caption"], "video": ["caption", "warning"]}
+             "cta": ["text"], "portraits": ["title", "subtitle", "place", "footer"], "photo": ["title", "caption"], "video": []}
 EN_UNCONFIRMED = ("unconfirmed", "not been verified", "not independently verified", "could not be verified")
 # the page never labels people by ethnicity: everyone is Iranian (see config/voice.md)
 ETHNIC = re.compile(r"(شهروند|زندانی|فعال|جوان|زن|مرد|کولبر|سوخت‌بر|معترض|هموطن)(ان|ی)?\s+(بلوچ|کرد|ترک|عرب|لر|ترکمن|آذری)"
@@ -151,6 +151,8 @@ def lint(post) -> tuple[list[str], list[str]]:
                 err.append(f"slide {i}: video slide needs «video», a file in the post folder")
             if not s.get("credit") or not s.get("source_url"):
                 err.append(f"slide {i}: video slide needs «credit» (who filmed / published it) and «source_url»")
+            if any(s.get(k) for k in ("caption", "caption_en", "warning", "warning_en")):
+                err.append(f"slide {i}: nothing is written over footage; put the warning, caption and credit on a text slide next to it")
         if s.get("type") == "photo":
             if not s.get("photo") or not (post_dir(post["id"]) / s["photo"]).exists():
                 err.append(f"slide {i}: photo slide needs «photo», a file in the post folder")

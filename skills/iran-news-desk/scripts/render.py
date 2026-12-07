@@ -215,14 +215,11 @@ def slide_html(post, s, idx, total, handle, emblem, base: Path) -> str:
         inner += portraits_html(post, s, base)
         src_fa = src_en = ""
     elif t == "video":
-        # transparent overlay: make_reel.py lays the clip underneath
-        if s.get("warning"):
-            inner += f'<div class="vwarn">{e(s["warning"])}' + (f' · <span dir="ltr">{e(s.get("warning_en"), digits=False)}</span>' if s.get("warning_en") else "") + "</div>"
-        inner += '<div class="vband">'
-        if s.get("caption"):
-            inner += f'<div class="vcap">{e(s["caption"])}</div>' + en(s.get("caption_en"), "div", "en vcapen")
-        inner += f'<div class="vcredit" dir="ltr">{e(s.get("credit"), digits=False)}</div></div>'
+        # transparent overlay: make_reel.py lays the clip underneath. Nothing is written over
+        # footage: warning, caption and credit belong on the text slides around it.
         src_fa = src_en = ""
+        corner = flag(emblem) + ribbon(post, "ribbon")
+        return f'<section class="slide video"><div class="flag"><i></i><i></i><i></i></div>{corner}</section>'
     elif t == "photo":
         if s.get("title"):
             inner += f'<h2>{e(s["title"])}</h2>' + en(s.get("title_en"), "div", "en h2en")

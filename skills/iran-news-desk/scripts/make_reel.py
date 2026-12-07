@@ -114,7 +114,9 @@ def main() -> int:
     last, offset = "v0", 0.0
     for i in range(1, len(secs)):
         offset += secs[i - 1]
-        parts.append(f"[{last}][v{i}]xfade=transition=fade:duration={FADE}:offset={offset:.2f}[x{i}]")
+        # hard cut to and from footage, so no slide text ever blends over the clip
+        dur = 1 / FPS if (i in clip_in or i - 1 in clip_in) else FADE
+        parts.append(f"[{last}][v{i}]xfade=transition=fade:duration={dur:.3f}:offset={offset:.2f}[x{i}]")
         last = f"x{i}"
     total = sum(secs) + FADE
     parts.append(f"[{last}]fade=t=in:st=0:d=0.4,fade=t=out:st={total - 0.6:.2f}:d=0.6[vout]")
