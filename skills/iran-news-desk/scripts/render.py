@@ -70,7 +70,18 @@ def flag_emblem(fallback: str) -> str:
     return fallback
 
 
+def flag_image() -> str | None:
+    """The whole crowned Lion and Sun flag as one image: DATA_DIR/flag.png overrides assets/flag.png."""
+    for p in (DATA_DIR / "flag.png", SKILL_DIR / "assets" / "flag.png"):
+        if p.exists():
+            return p.as_uri()
+    return None
+
+
 def flag(emblem: str, cls: str = "flagmark") -> str:
+    full = flag_image()
+    if full:
+        return f'<div class="{cls}" role="img" aria-label="Lion and Sun flag"><img class="full" src="{full}" alt=""></div>'
     return (f'<div class="{cls}" role="img" aria-label="Lion and Sun flag"><i></i><i></i><i></i>'
             f'<img src="{flag_emblem(emblem)}" alt=""></div>')
 

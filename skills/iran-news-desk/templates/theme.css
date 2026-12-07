@@ -35,6 +35,7 @@ body {
 /* full crowned emblem across the flag, as on the foundation's flag: crown in the green band, lion in the white,
    the lion's platform exactly on the white/red line (platform = 80.6% down the emblem), bow in the red */
 .flagmark img { position: absolute; left: 50%; height: 82%; top: calc(200% / 3 - 82% * 0.806); transform: translateX(-50%); }
+.flagmark img.full { left: 0; top: 0; width: 100%; height: 100%; transform: none; }
 .flagmark.big { position: relative; left: auto; top: auto; align-self: center; width: 560px; height: 320px; margin: 10px 0 0; }
 .story .flagmark { top: 230px; }
 /* Lion and Sun ribbon («نور پیروز است») beside the flag on political-prisoner / Javidnam posts */
