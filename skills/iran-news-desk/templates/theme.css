@@ -73,6 +73,7 @@ p.text { font-size: 42px; line-height: 1.8; white-space: pre-line; }
 .quote { justify-content: center; padding-bottom: 200px; }
 .memorial .photo { width: 420px; height: 420px; border-radius: 50%; object-fit: cover; border: 6px solid var(--gold); filter: grayscale(1); margin-bottom: 50px; }
 .memorial .noPhoto { width: 260px; height: 260px; border-radius: 50%; border: 6px solid var(--gold); margin-bottom: 50px; display:flex; align-items:center; justify-content:center; font-size: 120px; color: var(--gold); }
+.memorial .noPhoto img { height: 62%; }
 .memorial .name { font-size: 92px; font-weight: 900; }
 .memorial .meta { font-size: 40px; color: var(--muted); margin-top: 24px; line-height: 1.7; }
 .memorial p.text { margin-top: 40px; color: var(--ink); }

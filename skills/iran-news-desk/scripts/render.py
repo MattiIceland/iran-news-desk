@@ -107,7 +107,7 @@ def slide_html(post, s, idx, total, handle, emblem, base: Path) -> str:
     elif t == "memorial":
         photo = s.get("photo")
         inner += (f'<img class="photo" src="{(base / photo).resolve().as_uri()}">' if photo
-                  else '<div class="noPhoto">🕯</div>')
+                  else f'<div class="noPhoto"><img src="{emblem}" alt=""></div>')
         inner += f'<div class="name">{e(s.get("name"))}</div>' + en(s.get("name_en"), "div", "en nameen")
         meta = " · ".join(x for x in [f"{e(s['age'])} ساله" if s.get("age") else "", e(s.get("city")), e(s.get("date"))] if x)
         meta_en = " · ".join(x for x in [f"Age {s['age']}" if s.get("age") else "", s.get("city_en", ""), s.get("date_en", "")] if x)

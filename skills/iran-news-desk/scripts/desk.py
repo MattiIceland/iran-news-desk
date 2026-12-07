@@ -32,6 +32,10 @@ BILINGUAL = {"cover": ["kicker", "title", "subtitle"], "body": ["title", "text"]
              "memorial": ["name", "city", "charge", "text"], "stat": ["label"], "recap": ["title", "items"],
              "cta": ["text"]}
 EN_UNCONFIRMED = ("unconfirmed", "not been verified", "not independently verified", "could not be verified")
+# the page never labels people by ethnicity: everyone is Iranian (see config/voice.md)
+ETHNIC = re.compile(r"(شهروند|زندانی|فعال|جوان|زن|مرد|کولبر|سوخت‌بر|معترض|هموطن)(ان|ی)?\s+(بلوچ|کرد|ترک|عرب|لر|ترکمن|آذری)"
+                    r"|\b(Baluch|Baloch|Kurdish|Kurd|Arab|Azeri|Azerbaijani|Turkmen|Lor|Lur)\b", re.I)
+EMOJI = re.compile("[\U0001F300-\U0001FAFF\u2600-\u27BF]")
 HUMAN_RIGHTS = ("IHR", "هرانا", "HRANA", "هەنگاو", "Hengaw", "عفو بین‌الملل", "Amnesty", "حقوق بشر")
 
 
@@ -165,6 +169,12 @@ def lint(post) -> tuple[list[str], list[str]]:
             err.append("unconfirmed story: caption_en must say so («This report has not been independently verified.»)")
     if post.get("format") == "reel" and not post.get("reel", {}).get("music") and not post.get("reel", {}).get("silent_ok"):
         warn.append("reel has no music file; add one with a licence you hold, or set reel.silent_ok")
+    alltext = cap + " " + json.dumps(slides, ensure_ascii=False)
+    m = ETHNIC.search(alltext)
+    if m:
+        err.append(f"ethnic label «{m.group(0)}»: the page does not label people by ethnicity; write «شهروند» / “Iranian citizen” and the city")
+    if EMOJI.search(alltext):
+        err.append("emoji found: this page never uses emoji")
     if cap.count("!") > 2:
         warn.append("several «!» marks: reads as sensational")
     if not post.get("alt_text"):
