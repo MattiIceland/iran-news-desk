@@ -22,7 +22,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import (INBOX, POSTS_DIR, brand, compose_caption, content_hash, ensure_dirs,  # noqa: E402
+from common import (INBOX, POSTS_DIR, SKILL_DIR, brand, load_json, compose_caption, content_hash, ensure_dirs,  # noqa: E402
                     load_post, log_event, media_files, now_iso, post_dir, save_post, slide_files)
 
 HASHTAG = re.compile(r"(?<!\w)#[\w؀-ۿ_]+")
@@ -108,6 +108,12 @@ def lint(post) -> tuple[list[str], list[str]]:
             err.append(f"source «{s.get('name')}» has no url")
     if ver not in ("confirmed", "single-source", "unconfirmed"):
         err.append("verification.status must be confirmed | single-source | unconfirmed")
+    blocked = [b.lower() for b in (load_json(SKILL_DIR / "config" / "sources.json", {}) or {}).get("blocked_sources", {}).get("patterns", [])]
+    for s in sources:
+        hay = (s.get("name", "") + " " + s.get("name_en", "") + " " + s.get("url", "")).lower()
+        hit = next((b for b in blocked if b in hay), None)
+        if hit:
+            err.append(f"source «{s.get('name')}» is MEK-affiliated («{hit}»): never use it, find an independent source")
     tiers = [s.get("tier", "C") for s in sources]
     if ver == "confirmed" and not (len(sources) >= 2 or "A" in tiers):
         err.append("«confirmed» needs two independent sources or one tier-A source")
@@ -144,22 +150,25 @@ def lint(post) -> tuple[list[str], list[str]]:
         err.append("caption_en is empty: the caption starts with a short English version")
     if not fa:
         err.append("caption_fa is empty")
-    if len(en) > 400:
-        warn.append(f"caption_en is {len(en)} chars: keep the English short (≤400)")
+    cap_max = brand().get("caption_max_chars", 2200)
+    fill = brand().get("caption_min_fill", 0.85)
+    if len(cap) < cap_max * fill:
+        err.append(f"caption is {len(cap)} chars: use the space, aim for {int(cap_max * fill)}–{cap_max} "
+                   f"(English and Persian together, English first)")
+    if en and fa and not (0.6 <= len(en) / max(len(fa), 1) <= 1.6):
+        warn.append(f"English {len(en)} vs Persian {len(fa)} chars: keep the two roughly balanced")
     if re.search(r"[\u0600-\u06FF]", en):
         warn.append("caption_en contains Persian letters")
     if HASHTAG.search(en + " " + fa):
         err.append("put no hashtags in caption_en / caption_fa: fixed tags are added automatically, one extra goes in «hashtag_extra»")
-    if len(cap) > 2200:
-        err.append(f"caption is {len(cap)} chars, Instagram limit is 2200")
+    if len(cap) > cap_max:
+        err.append(f"caption is {len(cap)} chars, Instagram limit is {cap_max}")
     tags = HASHTAG.findall(cap)
     if len(tags) > brand().get("max_hashtags", 5):
         err.append(f"{len(tags)} hashtags: Instagram allows 5")
     for t in brand().get("hashtags_fixed", []):
         if t not in tags:
             err.append(f"fixed hashtag {t} missing")
-    if URL.search(cap):
-        warn.append("URL in caption is not clickable; put links in bio or story")
     if re.match(r"^(hi|hello|hey)\b", en, re.I) or re.match(r"^(سلام|درود)", fa):
         warn.append("caption opens with a greeting; the first 125 chars should be the news")
     if ver == "unconfirmed":

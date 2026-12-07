@@ -70,8 +70,9 @@ python3 scripts/desk.py new --from-lead <lead-id> --format carousel
 - `slides`: هر فیلد فارسی یک **همزاد انگلیسی** با پسوند `_en` دارد، مثل `title_en`، `text_en`،
   `subtitle_en`، `kicker_en`، `items_en`، `name_en`، `city_en`، `charge_en`، `label_en` و `who_en`.
   جدول کامل در `references/design.md` است.
-- `caption_en`: ۱ تا ۳ جمله کوتاه انگلیسی، حداکثر ۴۰۰ کاراکتر.
-- `caption_fa`: متن فارسی.
+- `caption_en` و `caption_fa`: متن کامل انگلیسی و ترجمه کامل فارسی آن. روی هم، با منبع و هشتگ‌ها،
+  کپشن باید نزدیک ۲۲۰۰ کاراکتر شود (حداقل ۸۵٪) و دو بخش تقریباً هم‌اندازه باشند. `desk.py check`
+  طول را می‌سنجد. ساختار و نوع پست را از بخش «لحن کپشن‌ها» در `config/voice.md` بگیر.
 - `hashtag_extra`: حداکثر یک هشتگ موضوعی.
 - `alt_text`.
 - `sources`: هر منبع با `name`، `name_en`، `url` و `tier`.
@@ -91,7 +92,8 @@ python3 scripts/desk.py new --from-lead <lead-id> --format carousel
 قواعد نوشتن:
 - کاور حداکثر ۶ تا ۸ کلمه. خود خبر را بگو، نه برچسب («اعدام سه زندانی در قزل‌حصار»، نه «خبر مهم»).
 - یک ایده در هر اسلاید. اسلاید خبر فقط واقعیت است و موضع پیج در کپشن یا اسلاید آخر می‌آید.
-- `caption_en` کوتاه و خبری است و جمله اولش خود خبر است. `caption_fa` در ۲ تا ۴ پاراگراف کوتاه می‌آید.
+- جمله اول `caption_en` قلاب است (نقل‌قول کوتاه یا تاریخ و مناسبت) و ۱۲۵ کاراکتر اول کپشن را می‌سازد.
+- منابع وابسته به مجاهدین خلق ممنوع‌اند؛ `desk.py check` و `fetch_news.py` آن‌ها را رد می‌کنند.
 - اگر اسکیل `/ig-caption` یا `/ig-carousel` (instagram-agent-skill) نصب است، از قواعد ساختارشان
   استفاده کن. ولی قواعد editorial.md بر آن‌ها مقدم است.
 

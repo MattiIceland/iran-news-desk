@@ -1,15 +1,69 @@
 {
   "_note": "tier A = سازمان حقوق بشری یا رسانه با سردبیری حرفه‌ای و سابقه اصلاح خطا. tier B = رسانه معتبر ولی با جهت‌گیری روشن؛ برای خبرهای حساس به منبع دوم نیاز دارد. tier C = شبکه‌های اجتماعی / بدون تأیید؛ فقط سرنخ، هرگز منبع نهایی.",
   "feeds": [
-    {"name": "سازمان حقوق بشر ایران (IHR)", "url": "https://iranhr.net/fa/rss/", "tier": "A", "kind": "human-rights", "lang": "fa"},
-    {"name": "هرانا (HRANA) فارسی", "url": "https://www.hra-news.org/feed/", "tier": "A", "kind": "human-rights", "lang": "fa"},
-    {"name": "HRANA English", "url": "https://www.en-hrana.org/feed/", "tier": "A", "kind": "human-rights", "lang": "en"},
-    {"name": "بی‌بی‌سی فارسی", "url": "https://feeds.bbci.co.uk/persian/rss.xml", "tier": "A", "kind": "news", "lang": "fa"},
-    {"name": "ایران‌وایر", "url": "https://iranwire.com/fa/feed/", "tier": "A", "kind": "news", "lang": "fa"},
-    {"name": "ایران اینترنشنال", "url": "https://www.iranintl.com/fa/feed", "tier": "B", "kind": "news", "lang": "fa"},
-    {"name": "Google News: شاهزاده رضا پهلوی", "url": "https://news.google.com/rss/search?q=%22%D8%B1%D8%B6%D8%A7+%D9%BE%D9%87%D9%84%D9%88%DB%8C%22&hl=fa&gl=IR&ceid=IR:fa", "tier": "C", "kind": "aggregator", "lang": "fa"},
-    {"name": "Google News: Reza Pahlavi", "url": "https://news.google.com/rss/search?q=%22Reza+Pahlavi%22&hl=en-US&gl=US&ceid=US:en", "tier": "C", "kind": "aggregator", "lang": "en"},
-    {"name": "Google News: Iran execution", "url": "https://news.google.com/rss/search?q=Iran+execution+OR+executed&hl=en-US&gl=US&ceid=US:en", "tier": "C", "kind": "aggregator", "lang": "en"}
+    {
+      "name": "سازمان حقوق بشر ایران (IHR)",
+      "url": "https://iranhr.net/fa/rss/",
+      "tier": "A",
+      "kind": "human-rights",
+      "lang": "fa"
+    },
+    {
+      "name": "هرانا (HRANA) فارسی",
+      "url": "https://www.hra-news.org/feed/",
+      "tier": "A",
+      "kind": "human-rights",
+      "lang": "fa"
+    },
+    {
+      "name": "HRANA English",
+      "url": "https://www.en-hrana.org/feed/",
+      "tier": "A",
+      "kind": "human-rights",
+      "lang": "en"
+    },
+    {
+      "name": "بی‌بی‌سی فارسی",
+      "url": "https://feeds.bbci.co.uk/persian/rss.xml",
+      "tier": "A",
+      "kind": "news",
+      "lang": "fa"
+    },
+    {
+      "name": "ایران‌وایر",
+      "url": "https://iranwire.com/fa/feed/",
+      "tier": "A",
+      "kind": "news",
+      "lang": "fa"
+    },
+    {
+      "name": "ایران اینترنشنال",
+      "url": "https://www.iranintl.com/fa/feed",
+      "tier": "B",
+      "kind": "news",
+      "lang": "fa"
+    },
+    {
+      "name": "Google News: شاهزاده رضا پهلوی",
+      "url": "https://news.google.com/rss/search?q=%22%D8%B1%D8%B6%D8%A7+%D9%BE%D9%87%D9%84%D9%88%DB%8C%22&hl=fa&gl=IR&ceid=IR:fa",
+      "tier": "C",
+      "kind": "aggregator",
+      "lang": "fa"
+    },
+    {
+      "name": "Google News: Reza Pahlavi",
+      "url": "https://news.google.com/rss/search?q=%22Reza+Pahlavi%22&hl=en-US&gl=US&ceid=US:en",
+      "tier": "C",
+      "kind": "aggregator",
+      "lang": "en"
+    },
+    {
+      "name": "Google News: Iran execution",
+      "url": "https://news.google.com/rss/search?q=Iran+execution+OR+executed&hl=en-US&gl=US&ceid=US:en",
+      "tier": "C",
+      "kind": "aggregator",
+      "lang": "en"
+    }
   ],
   "official_channels": {
     "_note": "نقل‌قول از شاهزاده فقط از این کانال‌ها یا ویدیوی کامل سخنرانی، با لینک. این آدرس‌ها را یک بار خودتان بررسی و قفل کنید.",
@@ -19,19 +73,78 @@
   "topics": {
     "execution": {
       "label": "اعدام و حقوق بشر",
-      "keywords": ["اعدام", "حکم اعدام", "به دار", "قصاص", "زندانی سیاسی", "execution", "executed", "death sentence", "hanged", "political prisoner"]
+      "keywords": [
+        "اعدام",
+        "حکم اعدام",
+        "به دار",
+        "قصاص",
+        "زندانی سیاسی",
+        "execution",
+        "executed",
+        "death sentence",
+        "hanged",
+        "political prisoner"
+      ]
     },
     "pahlavi": {
       "label": "شاهزاده رضا پهلوی",
-      "keywords": ["رضا پهلوی", "شاهزاده", "پهلوی", "Reza Pahlavi", "Crown Prince", "Pahlavi"]
+      "keywords": [
+        "رضا پهلوی",
+        "شاهزاده",
+        "پهلوی",
+        "Reza Pahlavi",
+        "Crown Prince",
+        "Pahlavi"
+      ]
     },
     "revolution": {
       "label": "انقلاب شیر و خورشید / اعتراضات",
-      "keywords": ["شیر و خورشید", "انقلاب ملی", "اعتراض", "اعتصاب", "تجمع", "خیزش", "Lion and Sun", "protest", "strike", "uprising"]
+      "keywords": [
+        "شیر و خورشید",
+        "انقلاب ملی",
+        "اعتراض",
+        "اعتصاب",
+        "تجمع",
+        "خیزش",
+        "Lion and Sun",
+        "protest",
+        "strike",
+        "uprising"
+      ]
     },
     "iran_politics": {
       "label": "سیاست ایران",
-      "keywords": ["جمهوری اسلامی", "سپاه", "خامنه‌ای", "تحریم", "IRGC", "Khamenei", "sanctions"]
+      "keywords": [
+        "جمهوری اسلامی",
+        "سپاه",
+        "خامنه‌ای",
+        "تحریم",
+        "IRGC",
+        "Khamenei",
+        "sanctions"
+      ]
     }
+  },
+  "blocked_sources": {
+    "_note": "منابع وابسته به سازمان مجاهدین خلق (MEK / PMOI / NCRI). هرگز منبع پست نیستند، حتی به عنوان منبع دوم. با «سازمان حقوق بشر ایران» (IHR، iranhr.net) اشتباه نشوند. صاحب پیج این فهرست را بازبینی و تکمیل کند.",
+    "patterns": [
+      "mojahedin",
+      "pmoi",
+      "ncr-iran",
+      "ncri",
+      "iran-hrm",
+      "iran hrm",
+      "iranfocus",
+      "iran focus",
+      "irannewsupdate",
+      "iran news update",
+      "simay azadi",
+      "simayazadi",
+      "iranfreedom.org",
+      "مجاهدین",
+      "شورای ملی مقاومت",
+      "سیمای آزادی",
+      "کانون‌های شورشی"
+    ]
   }
 }

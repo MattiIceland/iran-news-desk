@@ -109,6 +109,7 @@ def main() -> int:
     cfg = load_json(SKILL_DIR / "config" / "sources.json")
     topics = {k: v for k, v in cfg["topics"].items() if not a.topic or k in a.topic}
     seen = set(load_json(SEEN, []))
+    blocked = cfg.get("blocked_sources", {}).get("patterns", [])
     cutoff = dt.datetime.now(dt.timezone.utc) - dt.timedelta(hours=a.hours)
     DATA_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -122,6 +123,8 @@ def main() -> int:
         for it in entries:
             if not it["link"] or (it["published"] and it["published"] < cutoff):
                 continue
+            if any(b.lower() in (it["link"] + " " + it["title"]).lower() for b in blocked):
+                continue  # MEK-affiliated outlet (e.g. via Google News): never a lead
             key = hashlib.sha1(it["link"].encode()).hexdigest()[:12]
             if key in seen:
                 continue
