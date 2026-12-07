@@ -3,8 +3,9 @@
   --bg: #0e0f11;
   --ink: #f4f1ea;
   --muted: #a3a09a;
-  --green: #239f40;
-  --red: #da0000;
+  --green: #124a3f;  /* Mehr-e-Pahlavi flag green, not the Islamic Republic #239f40 */
+  --flag-white: #fbfff1;
+  --red: #ad0004;
   --gold: #c9a227;
   --pad: 110px;
 }
@@ -21,7 +22,7 @@ body {
 
 /* flag stripe */
 .flag { position: absolute; inset: 0 0 auto 0; height: 18px; display: flex; flex-direction: column; }
-.flag i { flex: 1; } .flag i:nth-child(1){background:var(--green)} .flag i:nth-child(2){background:#fff} .flag i:nth-child(3){background:var(--red)}
+.flag i { flex: 1; } .flag i:nth-child(1){background:var(--green)} .flag i:nth-child(2){background:var(--flag-white)} .flag i:nth-child(3){background:var(--red)}
 
 /* chrome: handle, page number, source */
 .foot { position: absolute; left: var(--pad); right: var(--pad); bottom: 56px; display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: 30px; }
@@ -30,7 +31,7 @@ body {
 
 /* crowned Lion and Sun flag: small in the corner of every slide, large on the cover */
 .flagmark { position: absolute; left: var(--pad); top: 64px; width: 150px; height: 86px; display: flex; flex-direction: column; box-shadow: 0 4px 18px rgba(0,0,0,.45); border-radius: 3px; overflow: hidden; }
-.flagmark i { flex: 1; } .flagmark i:nth-child(1){background:var(--green)} .flagmark i:nth-child(2){background:#fff} .flagmark i:nth-child(3){background:var(--red)}
+.flagmark i { flex: 1; } .flagmark i:nth-child(1){background:var(--green)} .flagmark i:nth-child(2){background:var(--flag-white)} .flagmark i:nth-child(3){background:var(--red)}
 .flagmark img { position: absolute; left: 50%; top: 50%; height: 80%; transform: translate(-50%,-50%); }
 .flagmark.big { position: relative; left: auto; top: auto; align-self: center; width: 560px; height: 320px; margin: 10px 0 0; }
 .story .flagmark { top: 230px; }
