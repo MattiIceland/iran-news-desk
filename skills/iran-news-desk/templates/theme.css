@@ -32,9 +32,15 @@ body {
 /* crowned Lion and Sun flag: small in the corner of every slide, large on the cover */
 .flagmark { position: absolute; left: var(--pad); top: 64px; width: 150px; height: 86px; display: flex; flex-direction: column; box-shadow: 0 4px 18px rgba(0,0,0,.45); border-radius: 3px; overflow: hidden; }
 .flagmark i { flex: 1; } .flagmark i:nth-child(1){background:var(--green)} .flagmark i:nth-child(2){background:var(--flag-white)} .flagmark i:nth-child(3){background:var(--red)}
-.flagmark img { position: absolute; left: 50%; top: 50%; height: 80%; transform: translate(-50%,-50%); }
+/* the emblem stays inside the white band: crown at the top, the lion's platform on the band's lower edge */
+.flagmark img { position: absolute; left: 50%; top: calc(100% / 3 + 1.5%); height: calc(100% / 3 - 3%); transform: translateX(-50%); }
 .flagmark.big { position: relative; left: auto; top: auto; align-self: center; width: 560px; height: 320px; margin: 10px 0 0; }
 .story .flagmark { top: 230px; }
+/* Lion and Sun ribbon («نور پیروز است») beside the flag on political-prisoner / Javidnam posts */
+.ribbon { position: absolute; left: calc(var(--pad) + 168px); top: 52px; height: 110px; filter: drop-shadow(0 4px 10px rgba(0,0,0,.5)); }
+.ribbon.big { left: auto; right: 48px; top: 120px; height: 240px; }
+.story .ribbon { top: 218px; }
+.story .ribbon.big { top: 230px; }
 .story .flagmark.big { top: auto; }
 
 /* English twin under every Persian line */

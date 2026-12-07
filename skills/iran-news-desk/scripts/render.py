@@ -18,7 +18,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import DATA_DIR, SKILL_DIR, brand, compose_caption, fa_digits, jalali_label, load_json, load_post, log_event, post_dir, save_post, source_names  # noqa: E402
+from common import DATA_DIR, SKILL_DIR, brand, compose_caption, fa_digits, jalali_label, load_json, load_post, log_event, post_dir, save_post, source_names, needs_ribbon  # noqa: E402
 
 SIZES = {"carousel": (1080, 1350), "single": (1080, 1350), "story": (1080, 1920), "reel": (1080, 1920)}
 KICKERS_CALM = {"یادبود", "به یاد", "در سوگ"}
@@ -52,9 +52,27 @@ def page_handle() -> tuple[str, str]:
                      f"{DATA_DIR / 'emblem.png'} (see references/design.md)")
 
 
+def ribbon(post, cls: str) -> str:
+    """The Lion and Sun ribbon of the «نور پیروز است» campaign, for political prisoners and Javidnam."""
+    if not needs_ribbon(post):
+        return ""
+    for p in (DATA_DIR / "ribbon.png", SKILL_DIR / "assets" / "ribbon.png"):
+        if p.exists():
+            return f'<img class="{cls}" src="{p.as_uri()}" alt="">'
+    return ""
+
+
+def flag_emblem(fallback: str) -> str:
+    """Crown over lion and sun, no wreath: sits inside the white band, platform on its lower edge."""
+    for p in (DATA_DIR / "flag-emblem.png", SKILL_DIR / "assets" / "flag-emblem.png"):
+        if p.exists():
+            return p.as_uri()
+    return fallback
+
+
 def flag(emblem: str, cls: str = "flagmark") -> str:
     return (f'<div class="{cls}" role="img" aria-label="Lion and Sun flag"><i></i><i></i><i></i>'
-            f'<img src="{emblem}" alt=""></div>')
+            f'<img src="{flag_emblem(emblem)}" alt=""></div>')
 
 
 def en(s, tag: str = "div", cls: str = "en") -> str:
@@ -83,7 +101,7 @@ def slide_html(post, s, idx, total, handle, emblem, base: Path) -> str:
     unconfirmed = post.get("verification", {}).get("status") == "unconfirmed"
     inner = ""
     if t == "cover":
-        inner += flag(emblem, "flagmark big")
+        inner += flag(emblem, "flagmark big") + ribbon(post, "ribbon big")
         k, k_en = s.get("kicker", ""), s.get("kicker_en", "")
         if unconfirmed:
             inner += '<span class="badge-unconfirmed">تأییدنشده · <span dir="ltr">UNCONFIRMED</span></span>'
@@ -134,7 +152,7 @@ def slide_html(post, s, idx, total, handle, emblem, base: Path) -> str:
         inner += f'<p class="text">{e(s.get("text"))}</p>' + en(s.get("text_en"), "p", "en texten")
     if src_fa:
         inner += f'<div class="src">{e(src_fa)}' + (f'<br><span dir="ltr">{e(src_en, digits=False)}</span>' if src_en else "") + "</div>"
-    corner = flag(emblem) if t != "cover" else ""
+    corner = (flag(emblem) + ribbon(post, "ribbon")) if t != "cover" else ""
     foot = f'<div class="foot"><span class="handle">{e(handle, digits=False)}</span><span>{num}</span></div>'
     return f'<section class="slide {t}"><div class="flag"><i></i><i></i><i></i></div>{corner}{inner}{foot}</section>'
 

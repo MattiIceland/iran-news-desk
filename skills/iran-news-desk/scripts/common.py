@@ -4,6 +4,7 @@ from __future__ import annotations
 import datetime as _dt
 import hashlib
 import json
+import re
 import os
 from pathlib import Path
 
@@ -71,6 +72,18 @@ def media_files(post_id: str) -> list[Path]:
 
 def brand() -> dict:
     return load_json(SKILL_DIR / "config" / "brand.json", {}) or {}
+
+
+RIBBON_TOPICS = re.compile(r"جاویدنام|زندانی(ان)?\s+سیاسی|political\s+prisoner|javidnam", re.I)
+
+
+def needs_ribbon(post: dict) -> bool:
+    """Lion and Sun ribbon («نور پیروز است») on posts about political prisoners and Javidnam.
+    Set "ribbon": true / false in post.json to override the automatic choice."""
+    if "ribbon" in post:
+        return bool(post["ribbon"])
+    blob = json.dumps([post.get("slides"), post.get("caption_en"), post.get("caption_fa")], ensure_ascii=False)
+    return bool(RIBBON_TOPICS.search(blob))
 
 
 def source_names(srcs, limit=3):

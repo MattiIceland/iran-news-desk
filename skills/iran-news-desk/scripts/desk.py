@@ -36,6 +36,7 @@ EN_UNCONFIRMED = ("unconfirmed", "not been verified", "not independently verifie
 ETHNIC = re.compile(r"(شهروند|زندانی|فعال|جوان|زن|مرد|کولبر|سوخت‌بر|معترض|هموطن)(ان|ی)?\s+(بلوچ|کرد|ترک|عرب|لر|ترکمن|آذری)"
                     r"|\b(Baluch|Baloch|Kurdish|Kurd|Arab|Azeri|Azerbaijani|Turkmen|Lor|Lur)\b", re.I)
 ANTIWAR = re.compile(r"نه\s*(به\s*)?جنگ|جنگ\s*‌?\s*افروز|ضد\s*جنگ|صلح\s*طلب|\bno\s+(to\s+)?war\b|\banti-?war\b|warmonger|\bstop\s+the\s+war\b|\bagainst\s+(the\s+)?war\b|علیه\s+جنگ|توقف\s+جنگ", re.I)
+NUMBER_WORDS = re.compile(r"\b(two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|dozens?)\b", re.I)
 EMOJI = re.compile("[\U0001F300-\U0001FAFF\u2600-\u27BF]")
 HUMAN_RIGHTS = ("IHR", "هرانا", "HRANA", "هەنگاو", "Hengaw", "عفو بین‌الملل", "Amnesty", "حقوق بشر")
 
@@ -182,6 +183,10 @@ def lint(post) -> tuple[list[str], list[str]]:
     m = ETHNIC.search(alltext)
     if m:
         err.append(f"ethnic label «{m.group(0)}»: the page does not label people by ethnicity; write «شهروند» / “Iranian citizen” and the city")
+    en_text = " ".join([post.get("caption_en") or ""] + [str(v) for sl in slides for k, v in sl.items() if k.endswith("_en")])
+    m = NUMBER_WORDS.search(en_text)
+    if m:
+        err.append(f"English number written as a word «{m.group(0)}»: write numbers as digits in English (5 prisoners, 14 executions)")
     m = ANTIWAR.search(alltext)
     if m and not post.get("antiwar_critique_ok"):
         err.append(f"anti-war slogan «{m.group(0)}»: «no to war» framing never appears on this page (voice.md). "
