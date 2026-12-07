@@ -26,11 +26,21 @@ FPS = 30
 FADE = 0.6
 
 
+def clip_seconds(path: Path, slide: dict) -> float:
+    """Length of a video slide: its trim window, or the whole clip."""
+    r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(path)],
+                       capture_output=True, text=True)
+    full = float(r.stdout.strip() or 0)
+    start = float(slide.get("start", 0))
+    end = float(slide.get("end", full))
+    return max(1.0, min(end, full) - start)
+
+
 def read_seconds(slide: dict) -> float:
     """Time to read the Persian and the English on one slide: ~3.2 words/s, between 3.5 and 9 s."""
     words = 0
     for k, v in slide.items():
-        if k in ("type", "photo", "source_url"):
+        if k in ("type", "photo", "source_url", "video"):
             continue
         words += len(re.findall(r"\S+", " ".join(v) if isinstance(v, list) else str(v)))
     return max(3.5, min(9.0, 1.5 + words / 3.2))
@@ -56,7 +66,15 @@ def main() -> int:
         raise SystemExit("render the slides first: python3 render.py " + a.id)
 
     cfg = post.get("reel") or {}
-    secs = cfg.get("seconds") or [read_seconds(s) for s in slides]
+    clips = {}
+    for i, s in enumerate(slides):
+        if s.get("type") == "video":
+            vp = (post_dir(a.id) / s["video"]).resolve()
+            if not vp.exists():
+                raise SystemExit(f"video not found: {vp}")
+            clips[i] = vp
+    secs = cfg.get("seconds") or [clip_seconds(clips[i], s) if i in clips else read_seconds(s)
+                                  for i, s in enumerate(slides)]
     secs = [float(x) for x in secs][: len(files)]
     music = a.music or cfg.get("music")
     if music:
@@ -67,12 +85,29 @@ def main() -> int:
     cmd = [ff, "-v", "error", "-y"]
     for f, d in zip(files, secs):
         cmd += ["-loop", "1", "-t", f"{d + FADE:.2f}", "-i", str(f)]
+    n = len(files)
+    clip_in = {}  # slide index -> ffmpeg input index of its clip
+    for i, vp in clips.items():
+        s = slides[i]
+        clip_in[i] = n + len(clip_in)
+        cmd += ["-ss", str(float(s.get("start", 0))), "-t", f"{secs[i] + FADE:.2f}", "-i", str(vp)]
+    music_in = n + len(clip_in)
     if music:
         cmd += ["-i", music]
 
     parts = []
     for i, d in enumerate(secs):
         frames = int((d + FADE) * FPS)
+        if i in clip_in:
+            # the news clip fills the frame (a blurred copy behind it), the rendered overlay goes on top
+            c = clip_in[i]
+            parts.append(f"[{c}:v]fps={FPS},split[c{i}a][c{i}b];"
+                         f"[c{i}a]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,boxblur=30:2,eq=brightness=-0.15[bg{i}];"
+                         f"[c{i}b]scale=1080:1920:force_original_aspect_ratio=decrease[fg{i}];"
+                         f"[bg{i}][fg{i}]overlay=(W-w)/2:(H-h)/2[cv{i}];"
+                         f"[{i}:v]format=rgba[ov{i}];[cv{i}][ov{i}]overlay=0:0,trim=duration={d + FADE:.2f},"
+                         f"setsar=1,format=yuv420p[v{i}]")
+            continue
         # upscale first so the slow push-in is smooth, then back to 1080x1920
         parts.append(f"[{i}:v]scale=2160:3840,zoompan=z='min(zoom+0.00035,1.04)':x='iw/2-(iw/zoom/2)':"
                      f"y='ih/2-(ih/zoom/2)':d={frames}:s=1080x1920:fps={FPS},setsar=1,format=yuv420p[v{i}]")
@@ -84,11 +119,32 @@ def main() -> int:
     total = sum(secs) + FADE
     parts.append(f"[{last}]fade=t=in:st=0:d=0.4,fade=t=out:st={total - 0.6:.2f}:d=0.6[vout]")
     maps = ["-map", "[vout]"]
+    # audio: each clip's own sound at its place in the reel (unless "mute": true), plus optional music
+    alabels = []
+    for i, c in clip_in.items():
+        if slides[i].get("mute"):
+            continue
+        has_audio = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "a", "-show_entries", "stream=index",
+                                    "-of", "csv=p=0", str(clips[i])], capture_output=True, text=True).stdout.strip()
+        if not has_audio:
+            continue
+        at = sum(secs[:i])
+        vol = float(slides[i].get("volume", 1.0))
+        parts.append(f"[{c}:a]aresample=48000,volume={vol},afade=t=in:d=0.3,afade=t=out:st={max(secs[i] - 0.3, 0):.2f}:d=0.6,"
+                     f"atrim=0:{secs[i] + FADE:.2f},adelay={int(at * 1000)}|{int(at * 1000)}[ca{i}]")
+        alabels.append(f"[ca{i}]")
     if music:
         vol = float(cfg.get("music_volume", 0.6))
-        parts.append(f"[{len(secs)}:a]volume={vol},afade=t=in:d=1,afade=t=out:st={total - 2:.2f}:d=2,"
-                     f"atrim=0:{total:.2f}[aout]")
+        parts.append(f"[{music_in}:a]aresample=48000,volume={vol},afade=t=in:d=1,afade=t=out:st={total - 2:.2f}:d=2,"
+                     f"atrim=0:{total:.2f}[mus]")
+        alabels.append("[mus]")
+    if alabels:
+        if len(alabels) == 1:
+            parts.append(f"{alabels[0]}apad,atrim=0:{total:.2f}[aout]")
+        else:
+            parts.append(f"{''.join(alabels)}amix=inputs={len(alabels)}:normalize=0,apad,atrim=0:{total:.2f}[aout]")
         maps += ["-map", "[aout]", "-c:a", "aac", "-b:a", "192k", "-ar", "48000"]
+        music = music or "clip"
     out = reel_file(a.id)
     tmp = out.with_name("reel.tmp.mp4")  # partial files must never look like a finished reel
     cmd += ["-filter_complex", ";".join(parts), *maps, "-c:v", "libx264", "-profile:v", "high",

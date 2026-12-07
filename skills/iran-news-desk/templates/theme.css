@@ -148,3 +148,14 @@ figcaption { padding-top: 18px; }
 .pcapen { font-size: 28px; line-height: 1.45; margin-top: 6px; }
 .photo .pcredit { margin-bottom: 70px; }
 .pcard:not(.nophoto) .stamp { background: rgba(245,240,230,.55); }
+
+/* video (reels only): transparent overlay drawn over a news clip by make_reel.py */
+html:has(body.vbody), body.vbody, body.vbody .slide { background: transparent !important; }
+.video .foot { color: #fff; text-shadow: 0 2px 8px rgba(0,0,0,.8); }
+.vwarn { position: absolute; top: 330px; right: var(--pad); left: var(--pad); text-align: center; font-size: 30px; font-weight: 700;
+  color: #fff; background: rgba(173,0,4,.85); padding: 10px 18px; border-radius: 6px; }
+.vband { position: absolute; left: 0; right: 0; bottom: 300px; padding: 40px var(--pad) 34px;
+  background: linear-gradient(to top, rgba(0,0,0,.88), rgba(0,0,0,.7) 70%, rgba(0,0,0,0)); }
+.vcap { font-size: 44px; font-weight: 900; line-height: 1.5; color: #fff; }
+.vcapen { font-size: 32px; line-height: 1.4; margin-top: 8px; color: #e8e4da; font-weight: 700; }
+.vcredit { font-size: 26px; color: var(--gold); margin-top: 14px; text-align: right; font-weight: 700; }

@@ -214,6 +214,15 @@ def slide_html(post, s, idx, total, handle, emblem, base: Path) -> str:
     elif t == "portraits":
         inner += portraits_html(post, s, base)
         src_fa = src_en = ""
+    elif t == "video":
+        # transparent overlay: make_reel.py lays the clip underneath
+        if s.get("warning"):
+            inner += f'<div class="vwarn">{e(s["warning"])}' + (f' · <span dir="ltr">{e(s.get("warning_en"), digits=False)}</span>' if s.get("warning_en") else "") + "</div>"
+        inner += '<div class="vband">'
+        if s.get("caption"):
+            inner += f'<div class="vcap">{e(s["caption"])}</div>' + en(s.get("caption_en"), "div", "en vcapen")
+        inner += f'<div class="vcredit" dir="ltr">{e(s.get("credit"), digits=False)}</div></div>'
+        src_fa = src_en = ""
     elif t == "photo":
         if s.get("title"):
             inner += f'<h2>{e(s["title"])}</h2>' + en(s.get("title_en"), "div", "en h2en")
@@ -275,13 +284,17 @@ def main() -> int:
     for i, s in enumerate(slides, 1):
         doc = (f'<!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><style>{font_css()}\n{stamp_font_css()}\n'
                f':root{{--w:{w}px;--h:{h}px}}{css}</style></head>'
-               f'<body class="{fmt}{" story" if fmt == "reel" else ""}">{slide_html(post, s, i, len(slides), handle, emblem, base)}</body></html>')
+               f'<body class="{fmt}{" story" if fmt == "reel" else ""}{" vbody" if s.get("type") == "video" else ""}">'
+               f'{slide_html(post, s, i, len(slides), handle, emblem, base)}</body></html>')
+        if s.get("type") == "video" and fmt != "reel":
+            raise SystemExit(f"slide {i}: video slides only work in a reel (format \"reel\")")
         hp = out / f"slide-{i:02d}.html"
         hp.write_text(doc, encoding="utf-8")
         png = out / f"slide-{i:02d}.png"
         cmd = [chrome, "--headless=new", "--no-sandbox", "--disable-gpu", "--hide-scrollbars",
                "--force-device-scale-factor=1", f"--window-size={w},{h}",
                "--virtual-time-budget=8000", "--allow-file-access-from-files",
+               *(["--default-background-color=00000000"] if s.get("type") == "video" else []),
                f"--screenshot={png}", hp.as_uri()]
         r = subprocess.run(cmd, capture_output=True, text=True, timeout=120)
         if not png.exists():

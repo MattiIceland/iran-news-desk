@@ -57,6 +57,7 @@
 | `memorial` | کارت یادبود اعدام‌شده. آرام، بدون رنگ قرمز. | `name`، `age`، `city`، `date`، `charge`، `text` (+ `_en`)، `photo` (اختیاری) |
 | `portraits` | کارت تصویری اعدام‌شدگان یا در خطر اعدام (الگوی «STATE MURDER BY THE NOOSE»): پس‌زمینه سرمه‌ای، پرچم بالا، قاب طلایی دور هر عکس، مهر قرمز «EXECUTED / اعدام شد» یا «AT RISK / در خطر اعدام». ۱ تا ۶ نفر. | `status` (`executed` یا `at_risk`)، `title`، `subtitle`، `date`، `place`، `footer` (+ `_en`، همه اختیاری؛ پیش‌فرض دارند)، `people[]`: `name`، `name_en`، `note`، `photo` (مسیر در پوشه پست)، `photo_source` (لینک صفحه‌ای که عکس در آن منتشر شده)، `photo_position`؛ `photo_credit` برای خط اعتبار عکس‌ها |
 | `photo` | یک عکس خبری واقعی و منتشرشده با توضیح و نام منبع | `title`، `caption` (+ `_en`)، `photo`، `photo_source` (لینک صفحه)، `photo_credit`، `photo_position` |
+| `video` | فقط در ریلز: یک ویدیوی خبری واقعی (مثلاً از ایکس) تمام‌قد، با لایه پرچم، هشدار، توضیح و نام منتشرکننده. صدای خود ویدیو حفظ می‌شود (`mute: true` برای بی‌صدا). | `video` (فایل در پوشه پست)، `source_url`، `credit`، `caption`، `warning` (+ `_en`)، `start`، `end`، `volume` |
 | `stat` | یک عدد بزرگ با منبع | `number`، `label`، `label_en`، `source`، `source_en` |
 | `recap` | خلاصه فهرستی، همان اسلایدی که اسکرین‌شات می‌شود | `title`، `title_en`، `items[]`، `items_en[]` |
 | `cta` | یک درخواست | `text`، `text_en` |
