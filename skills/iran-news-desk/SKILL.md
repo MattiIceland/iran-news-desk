@@ -71,8 +71,8 @@ python3 scripts/desk.py new --from-lead <lead-id> --format carousel
   `subtitle_en`، `kicker_en`، `items_en`، `name_en`، `city_en`، `charge_en`، `label_en` و `who_en`.
   جدول کامل در `references/design.md` است.
 - `caption_en` و `caption_fa`: متن کامل انگلیسی و ترجمه کامل فارسی آن. روی هم، با منبع و هشتگ‌ها،
-  کپشن باید نزدیک ۲۲۰۰ کاراکتر شود (حداقل ۸۵٪) و دو بخش تقریباً هم‌اندازه باشند. `desk.py check`
-  طول را می‌سنجد. ساختار و نوع پست را از بخش «لحن کپشن‌ها» در `config/voice.md` بگیر.
+  کپشن حداکثر ۲۲۰۰ کاراکتر است و دو بخش تقریباً هم‌اندازه‌اند. کپشن کوتاه‌تر هم قبول است
+  (`desk.py check` فقط هشدار می‌دهد). ساختار و نوع پست را از بخش «لحن کپشن‌ها» در `config/voice.md` بگیر.
 - `hashtag_extra`: حداکثر یک هشتگ موضوعی.
 - `alt_text`.
 - `sources`: هر منبع با `name`، `name_en`، `url` و `tier`.

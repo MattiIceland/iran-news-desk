@@ -153,8 +153,7 @@ def lint(post) -> tuple[list[str], list[str]]:
     cap_max = brand().get("caption_max_chars", 2200)
     fill = brand().get("caption_min_fill", 0.85)
     if len(cap) < cap_max * fill:
-        err.append(f"caption is {len(cap)} chars: use the space, aim for {int(cap_max * fill)}–{cap_max} "
-                   f"(English and Persian together, English first)")
+        warn.append(f"caption is {len(cap)} chars: there is room up to {cap_max} if the story needs it")
     if en and fa and not (0.6 <= len(en) / max(len(fa), 1) <= 1.6):
         warn.append(f"English {len(en)} vs Persian {len(fa)} chars: keep the two roughly balanced")
     if re.search(r"[\u0600-\u06FF]", en):
