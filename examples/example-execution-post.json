@@ -1,0 +1,75 @@
+{
+  "id": "2026-12-07-01",
+  "status": "draft",
+  "format": "carousel",
+  "category": "execution",
+  "slides": [
+    {
+      "type": "cover",
+      "kicker": "اعدام",
+      "kicker_en": "EXECUTION",
+      "title": "اعدام چهار زندانی در زندان گرگان",
+      "title_en": "Four prisoners executed in Gorgan prison",
+      "subtitle": "به گزارش سازمان حقوق بشر ایران و هرانا",
+      "subtitle_en": "According to Iran Human Rights and HRANA"
+    },
+    {
+      "type": "body",
+      "title": "چه کسانی؟",
+      "title_en": "Who were they?",
+      "text": "مهدی فدایی، مصطفی کاظمی، بابک (عرفان) سلیمی و شاهین مهرآور در زندان مرکزی گرگان اعدام شدند.",
+      "text_en": "Mehdi Fadaei, Mostafa Kazemi, Babak (Erfan) Salimi and Shahin Mehravar were executed in Gorgan Central Prison."
+    },
+    {
+      "type": "body",
+      "title": "اتهام‌ها",
+      "title_en": "The charges",
+      "text": "این چهار نفر در پرونده‌هایی جداگانه، با اتهام «قتل عمد» به قصاص یا با اتهام «سرقت مسلحانه» به اعدام محکوم شده بودند.",
+      "text_en": "In separate cases, they had been sentenced to qisas for “intentional murder” or to death for “armed robbery”."
+    },
+    {
+      "type": "recap",
+      "title": "خلاصه",
+      "title_en": "In brief",
+      "items": [
+        "چهار اعدام در زندان مرکزی گرگان",
+        "پرونده‌های جداگانه: قتل عمد و سرقت مسلحانه",
+        "گزارش‌شده توسط IHR و هرانا"
+      ],
+      "items_en": [
+        "Four executions in Gorgan Central Prison",
+        "Separate cases: murder and armed robbery",
+        "Reported by IHR and HRANA"
+      ]
+    },
+    {
+      "type": "cta",
+      "text": "نام‌ها را فراموش نکنیم.\nاین پست را برای دیگران بفرستید.",
+      "text_en": "Remember their names. Share this post."
+    }
+  ],
+  "alt_text": "کارت خبری با نوار سبز، سفید و سرخ: اعدام چهار زندانی در زندان گرگان",
+  "sources": [
+    {
+      "name": "سازمان حقوق بشر ایران (IHR)",
+      "url": "http://iranhr.net/fa/articles/9244/",
+      "tier": "A",
+      "name_en": "Iran Human Rights (IHR)"
+    },
+    {
+      "name": "هرانا",
+      "url": "https://www.hra-news.org/2026/hranews/a-58510/",
+      "tier": "A",
+      "name_en": "HRANA"
+    }
+  ],
+  "verification": {
+    "status": "confirmed",
+    "notes": "IHR names four; HRANA headline reports four executions in Gorgan prison (TEST DRAFT)"
+  },
+  "created": "2026-12-07T11:01:58+00:00",
+  "caption_en": "Four prisoners were executed in Gorgan Central Prison, Iran: Mehdi Fadaei, Mostafa Kazemi, Babak (Erfan) Salimi and Shahin Mehravar. They had been sentenced in separate cases for murder or armed robbery.",
+  "caption_fa": "چهار زندانی در زندان مرکزی گرگان اعدام شدند: مهدی فدایی، مصطفی کاظمی، بابک (عرفان) سلیمی و شاهین مهرآور.\n\nبه گزارش سازمان حقوق بشر ایران، این چهار نفر در پرونده‌هایی جداگانه با اتهام «قتل عمد» به قصاص یا با اتهام «سرقت مسلحانه» به اعدام محکوم شده بودند. هرانا نیز اعدام چهار زندانی در گرگان را گزارش کرده است.",
+  "hashtag_extra": "#StopExecutionsInIran",
+  "caption": "Four prisoners were executed in Gorgan Central Prison, Iran: Mehdi Fadaei, Mostafa Kazemi, Babak (Erfan) Salimi and Shahin Mehravar. They had been sentenced in separate cases for murder or armed robbery.\n\nچهار زندانی در زندان مرکزی گرگان اعدام شدند: مهدی فدایی، مصطفی کاظمی، بابک (عرفان) سلیمی و شاهین مهرآور.\n\nبه گزارش سازمان حقوق بشر ایران، این چهار نفر در پرونده‌هایی جداگانه با اتهام «قتل عمد» به قصاص یا با اتهام «سرقت مسلحانه» به اعدام محکوم شده بودند. هرانا نیز اعدام چهار زندانی در گرگان را گزارش کرده است.\n\nSource: Iran Human Rights (IHR), HRANA\nمنبع: سازمان حقوق بشر ایران (IHR)، هرانا\n\n#جاویدشاه #پاینده_ایران #JavidShah #LongLiveIran #StopExecutionsInIran"
+}

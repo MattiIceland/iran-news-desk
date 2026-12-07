@@ -1,0 +1,112 @@
+#!/usr/bin/env python3
+"""Turn a rendered reel post (1080x1920 slides) into a vertical MP4 for Instagram Reels.
+
+    python3 render.py <id>                       # format must be "reel"
+    python3 make_reel.py <id>                    # -> posts/<id>/out/reel.mp4
+    python3 make_reel.py <id> --music track.mp3  # music you hold the rights to
+
+Each slide stays on screen long enough to read both languages (from its word count),
+with a slow push-in and a short cross-fade. Needs ffmpeg.
+
+Post fields used (optional):  "reel": {"music": "path.mp3", "music_volume": 0.6,
+                                        "seconds": [4, 6, ...], "silent_ok": true}"""
+from __future__ import annotations
+
+import argparse
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from common import compose_caption, load_post, log_event, post_dir, reel_file, save_post, slide_files  # noqa: E402
+
+FPS = 30
+FADE = 0.6
+
+
+def read_seconds(slide: dict) -> float:
+    """Time to read the Persian and the English on one slide: ~3.2 words/s, between 3.5 and 9 s."""
+    words = 0
+    for k, v in slide.items():
+        if k in ("type", "photo", "source_url"):
+            continue
+        words += len(re.findall(r"\S+", " ".join(v) if isinstance(v, list) else str(v)))
+    return max(3.5, min(9.0, 1.5 + words / 3.2))
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("id")
+    ap.add_argument("--music", help="audio file; overrides post.reel.music")
+    a = ap.parse_args()
+
+    ff = shutil.which("ffmpeg")
+    if not ff:
+        raise SystemExit("ffmpeg not found (macOS: brew install ffmpeg, Ubuntu: apt install ffmpeg)")
+    post = load_post(a.id)
+    if post.get("format") != "reel":
+        raise SystemExit('post format is not "reel" (use: desk.py clone <id> --format reel)')
+    if post.get("status") == "published":
+        raise SystemExit("already published")
+    files = slide_files(a.id)
+    slides = post.get("slides") or []
+    if not files or len(files) != len(slides):
+        raise SystemExit("render the slides first: python3 render.py " + a.id)
+
+    cfg = post.get("reel") or {}
+    secs = cfg.get("seconds") or [read_seconds(s) for s in slides]
+    secs = [float(x) for x in secs][: len(files)]
+    music = a.music or cfg.get("music")
+    if music:
+        music = str((post_dir(a.id) / music).resolve()) if not Path(music).is_absolute() else music
+        if not Path(music).exists():
+            raise SystemExit(f"music file not found: {music}")
+
+    cmd = [ff, "-v", "error", "-y"]
+    for f, d in zip(files, secs):
+        cmd += ["-loop", "1", "-t", f"{d + FADE:.2f}", "-i", str(f)]
+    if music:
+        cmd += ["-i", music]
+
+    parts = []
+    for i, d in enumerate(secs):
+        frames = int((d + FADE) * FPS)
+        # upscale first so the slow push-in is smooth, then back to 1080x1920
+        parts.append(f"[{i}:v]scale=2160:3840,zoompan=z='min(zoom+0.00035,1.04)':x='iw/2-(iw/zoom/2)':"
+                     f"y='ih/2-(ih/zoom/2)':d={frames}:s=1080x1920:fps={FPS},setsar=1,format=yuv420p[v{i}]")
+    last, offset = "v0", 0.0
+    for i in range(1, len(secs)):
+        offset += secs[i - 1]
+        parts.append(f"[{last}][v{i}]xfade=transition=fade:duration={FADE}:offset={offset:.2f}[x{i}]")
+        last = f"x{i}"
+    total = sum(secs) + FADE
+    parts.append(f"[{last}]fade=t=in:st=0:d=0.4,fade=t=out:st={total - 0.6:.2f}:d=0.6[vout]")
+    maps = ["-map", "[vout]"]
+    if music:
+        vol = float(cfg.get("music_volume", 0.6))
+        parts.append(f"[{len(secs)}:a]volume={vol},afade=t=in:d=1,afade=t=out:st={total - 2:.2f}:d=2,"
+                     f"atrim=0:{total:.2f}[aout]")
+        maps += ["-map", "[aout]", "-c:a", "aac", "-b:a", "192k", "-ar", "48000"]
+    out = reel_file(a.id)
+    tmp = out.with_name("reel.tmp.mp4")  # partial files must never look like a finished reel
+    cmd += ["-filter_complex", ";".join(parts), *maps, "-c:v", "libx264", "-profile:v", "high",
+            "-preset", "medium", "-crf", "19", "-r", str(FPS), "-pix_fmt", "yuv420p",
+            "-movflags", "+faststart", "-t", f"{total:.2f}", str(tmp)]
+    r = subprocess.run(cmd, capture_output=True, text=True)
+    if r.returncode != 0 or not tmp.exists():
+        raise SystemExit("ffmpeg failed:\n" + r.stderr[-2000:])
+    tmp.replace(out)
+
+    post["caption"] = compose_caption(post)
+    post["status"] = "ready"
+    post.pop("approval", None)  # a new video voids any earlier approval
+    log_event(post, "reel_built", seconds=round(total, 1), music=bool(music))
+    save_post(post)
+    print(f"{out}  ({total:.1f}s{', music' if music else ', silent'})")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

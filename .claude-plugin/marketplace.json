@@ -1,0 +1,14 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "iran-news-desk",
+  "description": "Persian Instagram news desk with human approval",
+  "owner": { "name": "iran-news-desk" },
+  "plugins": [
+    {
+      "name": "iran-news-desk",
+      "description": "Collect, verify, draft and render Persian Instagram news posts; publish only after human approval.",
+      "source": "./",
+      "category": "productivity"
+    }
+  ]
+}

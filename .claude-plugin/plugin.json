@@ -1,0 +1,7 @@
+{
+  "name": "iran-news-desk",
+  "description": "Persian Instagram news desk for Iran coverage: RSS leads, source verification rules, Persian carousel rendering, a human approval queue (terminal or Telegram), and Instagram Graph API publishing that refuses anything unapproved.",
+  "version": "0.1.0",
+  "license": "MIT",
+  "keywords": ["instagram", "persian", "news", "iran", "human-rights", "approval"]
+}
