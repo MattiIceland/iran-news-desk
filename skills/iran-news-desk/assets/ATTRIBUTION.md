@@ -15,3 +15,4 @@
   `~/iran-news-desk-data/flag.png`.
 - Flag colours (`templates/theme.css`): sampled from the foundation's Lion and Sun flag.
 - Vazirmatn font (loaded from Google Fonts): SIL Open Font License.
+- `fonts/Anton-Regular-latin.woff2`: Anton by Vernon Adams (Google Fonts), SIL Open Font License. Used for the stamp on portrait cards.

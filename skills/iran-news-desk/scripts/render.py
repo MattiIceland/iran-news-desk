@@ -91,6 +91,12 @@ def en(s, tag: str = "div", cls: str = "en") -> str:
     return f'<{tag} class="{cls}" dir="ltr">{e(s, digits=False)}</{tag}>' if s else ""
 
 
+def stamp_font_css() -> str:
+    """Anton (condensed, OFL) for the rubber stamp on portrait cards."""
+    f = SKILL_DIR / "assets" / "fonts" / "Anton-Regular-latin.woff2"
+    return f'@font-face{{font-family:"Anton";src:url("{f.as_uri()}") format("woff2");}}' if f.exists() else ""
+
+
 def font_css() -> str:
     local = sorted((SKILL_DIR / "assets" / "fonts").glob("Vazirmatn*.woff2"))
     if local:
@@ -109,14 +115,18 @@ def source_line(post) -> tuple[str, str]:
 # generic head-and-shoulders outline for people with no published photo: never a made-up face
 SILHOUETTE = ("data:image/svg+xml;utf8," + urllib.parse.quote(
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 360">'
-    '<rect width="300" height="360" fill="#16233b"/>'
-    '<circle cx="150" cy="138" r="64" fill="#2c3d5c"/>'
-    '<path d="M30 360c0-78 54-128 120-128s120 50 120 128z" fill="#2c3d5c"/></svg>'))
+    '<defs><radialGradient id="g" cx="50%" cy="38%" r="70%"><stop offset="0" stop-color="#8a8a8a"/>'
+    '<stop offset=".7" stop-color="#3c3c3c"/><stop offset="1" stop-color="#1e1e1e"/></radialGradient></defs>'
+    '<rect width="300" height="360" fill="url(#g)"/>'
+    '<ellipse cx="150" cy="132" rx="58" ry="68" fill="#0b0b0b"/>'
+    '<path d="M126 190h48l6 30c52 10 90 44 96 140H24c6-96 44-130 96-140z" fill="#0b0b0b"/></svg>'))
 
 PORTRAIT_DEFAULTS = {
-    "executed": dict(stamp="اعدام شد", stamp_en="EXECUTED", footer="نامشان را فراموش نمی‌کنیم",
+    "executed": dict(stamp="اعدام به دست جمهوری اسلامی", stamp_en="EXECUTED",
+                     footer="نامشان را فراموش نمی‌کنیم",
                      footer_en="We will not forget their names"),
-    "at_risk": dict(stamp="در خطر اعدام", stamp_en="AT RISK OF\nEXECUTION", footer="صدایشان باشید",
+    "at_risk": dict(stamp="در خطر اعدام", stamp_en="AT RISK OF\nEXECUTION", stamp_top="SENTENCED TO DEATH",
+                    footer="صدایشان باشید",
                     footer_en="Be their voice"),
 }
 
@@ -126,14 +136,18 @@ def portraits_html(post, s, base: Path) -> str:
     status = s.get("status", "at_risk")
     d = {**PORTRAIT_DEFAULTS.get(status, PORTRAIT_DEFAULTS["at_risk"]), **{k: v for k, v in s.items() if v}}
     people = s.get("people") or []
+    top = d.get("stamp_top") or (d.get("date_en", "").upper() if status == "executed" else "")
+    stamp_inner = ((f'<small>{e(top, digits=False)}</small>' if top else "")
+                   + f'<b>{e(d.get("stamp_en"), digits=False).replace(chr(10), "<br>")}</b>'
+                   + f'<span>{e(d.get("stamp"))}</span>')
     cards = ""
     for p in people:
         ph = p.get("photo")
         src = (base / ph).resolve().as_uri() if ph else SILHOUETTE
         pos = p.get("photo_position", "50% 30%")
-        cards += (f'<figure class="pcard{"" if ph else " nophoto"}"><div class="pimg">'
-                  f'<img src="{src}" alt="" style="object-position:{e(pos, digits=False)}">'
-                  f'<div class="stamp"><b>{e(d.get("stamp_en"), digits=False).replace(chr(10), "<br>")}</b><span>{e(d.get("stamp"))}</span></div></div>'
+        cards += (f'<figure class="pcard{"" if ph else " nophoto"}"><div class="pwrap"><div class="pimg">'
+                  f'<img src="{src}" alt="" style="object-position:{e(pos, digits=False)}"></div>'
+                  f'<div class="stamp st-{status}">{stamp_inner}</div></div>'
                   f'<figcaption><div class="pname">{e(p.get("name"))}</div>'
                   f'<div class="pnameen" dir="ltr">{e(p.get("name_en"), digits=False)}</div>'
                   + (f'<div class="pnote">{e(p["note"])}</div>' if p.get("note") else "")
@@ -200,6 +214,17 @@ def slide_html(post, s, idx, total, handle, emblem, base: Path) -> str:
     elif t == "portraits":
         inner += portraits_html(post, s, base)
         src_fa = src_en = ""
+    elif t == "photo":
+        if s.get("title"):
+            inner += f'<h2>{e(s["title"])}</h2>' + en(s.get("title_en"), "div", "en h2en")
+        pos = s.get("photo_position", "50% 50%")
+        inner += (f'<figure class="pphoto"><img src="{(base / s["photo"]).resolve().as_uri()}" alt="" '
+                  f'style="object-position:{e(pos, digits=False)}"></figure>')
+        if s.get("caption"):
+            inner += f'<div class="pcap">{e(s["caption"])}</div>' + en(s.get("caption_en"), "div", "en pcapen")
+        if s.get("photo_credit"):
+            inner += f'<div class="pcredit">{e(s["photo_credit"], digits=False)}</div>'
+        src_fa = src_en = ""
     elif t == "stat":
         inner += f'<div class="number">{e(s.get("number", ""))}</div><div class="label">{e(s.get("label"))}</div>'
         inner += en(s.get("label_en"), "div", "en labelen")
@@ -248,7 +273,7 @@ def main() -> int:
     chrome = find_chrome()
 
     for i, s in enumerate(slides, 1):
-        doc = (f'<!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><style>{font_css()}\n'
+        doc = (f'<!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><style>{font_css()}\n{stamp_font_css()}\n'
                f':root{{--w:{w}px;--h:{h}px}}{css}</style></head>'
                f'<body class="{fmt}{" story" if fmt == "reel" else ""}">{slide_html(post, s, i, len(slides), handle, emblem, base)}</body></html>')
         hp = out / f"slide-{i:02d}.html"

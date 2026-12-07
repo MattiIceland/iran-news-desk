@@ -30,7 +30,7 @@ URL = re.compile(r"https?://\S+")
 # every Persian text field on a slide needs its English twin <field>_en
 BILINGUAL = {"cover": ["kicker", "title", "subtitle"], "body": ["title", "text"], "quote": ["text"],
              "memorial": ["name", "city", "charge", "text"], "stat": ["label"], "recap": ["title", "items"],
-             "cta": ["text"], "portraits": ["title", "subtitle", "place", "footer"]}
+             "cta": ["text"], "portraits": ["title", "subtitle", "place", "footer"], "photo": ["title", "caption"]}
 EN_UNCONFIRMED = ("unconfirmed", "not been verified", "not independently verified", "could not be verified")
 # the page never labels people by ethnicity: everyone is Iranian (see config/voice.md)
 ETHNIC = re.compile(r"(شهروند|زندانی|فعال|جوان|زن|مرد|کولبر|سوخت‌بر|معترض|هموطن)(ان|ی)?\s+(بلوچ|کرد|ترک|عرب|لر|ترکمن|آذری)"
@@ -144,6 +144,11 @@ def lint(post) -> tuple[list[str], list[str]]:
                         err.append(f"slide {i}: photo {p['photo']} not found in the post folder")
                     if not p.get("photo_source"):
                         err.append(f"slide {i}: {p.get('name_en')}: a photo needs «photo_source» (the page it was published on)")
+        if s.get("type") == "photo":
+            if not s.get("photo") or not (post_dir(post["id"]) / s["photo"]).exists():
+                err.append(f"slide {i}: photo slide needs «photo», a file in the post folder")
+            if not s.get("photo_source") or not s.get("photo_credit"):
+                err.append(f"slide {i}: photo slide needs «photo_source» (page URL) and «photo_credit»")
         if s.get("type") == "quote":
             if not s.get("who") or not s.get("where"):
                 err.append(f"slide {i}: quote needs «who» and «where» (channel + date)")
