@@ -97,9 +97,10 @@ def en(s, tag: str = "div", cls: str = "en") -> str:
 
 
 def stamp_font_css() -> str:
-    """Anton (condensed, OFL) for the rubber stamp on portrait cards."""
+    """Anton (main word) and Oswald (date, small lines) for the rubber stamp on portrait slides."""
     f = SKILL_DIR / "assets" / "fonts" / "Anton-Regular-latin.woff2"
-    return f'@font-face{{font-family:"Anton";src:url("{f.as_uri()}") format("woff2");}}' if f.exists() else ""
+    local = f'@font-face{{font-family:"Anton";src:url("{f.as_uri()}") format("woff2");}}' if f.exists() else ""
+    return '@import url("https://fonts.googleapis.com/css2?family=Anton&family=Oswald:wght@600&display=block");\n' + local
 
 
 def font_css() -> str:
@@ -127,54 +128,111 @@ SILHOUETTE = ("data:image/svg+xml;utf8," + urllib.parse.quote(
     '<path d="M126 190h48l6 30c52 10 90 44 96 140H24c6-96 44-130 96-140z" fill="#0b0b0b"/></svg>'))
 
 PORTRAIT_DEFAULTS = {
-    "executed": dict(stamp="اعدام به دست جمهوری اسلامی", stamp_en="EXECUTED",
-                     footer="نامشان را فراموش نمی‌کنیم",
-                     footer_en="We will not forget their names"),
-    "at_risk": dict(stamp="در خطر اعدام", stamp_en="AT RISK OF\nEXECUTION", stamp_top="SENTENCED TO DEATH",
-                    footer="صدایشان باشید",
-                    footer_en="Be their voice"),
+    "executed": dict(footer="نامشان را فراموش نمی‌کنیم", footer_en="We will not forget their names"),
+    "at_risk": dict(footer="صدایشان باشید", footer_en="Be their voice"),
 }
+
+# "Mehr e Pahlavi" stamp: wording per variant (see references/design.md, "Stamp")
+STAMP_TEXT = {
+    ("executed", "en", 1): ("EXECUTED", ["MURDERED BY THE TERRORIST REGIME", "OF THE ISLAMIC REPUBLIC"]),
+    ("executed", "en", 2): ("EXECUTED", ["MURDERED BY THE TERRORIST REGIME", "OF THE ISLAMIC REPUBLIC"]),
+    ("executed", "fa", 1): ("اعدام شد", ["به دست رژیم تروریستی", "جمهوری اسلامی به قتل رسید"]),
+    ("executed", "fa", 2): ("اعدام شدند", ["به دست رژیم تروریستی", "جمهوری اسلامی به قتل رسیدند"]),
+    ("at_risk", "en", 1): ("DEATH SENTENCE", ["AT RISK OF EXECUTION"]),
+    ("at_risk", "en", 2): ("DEATH SENTENCE", ["AT RISK OF EXECUTION"]),
+    ("at_risk", "fa", 1): ("حکم اعدام", ["در خطر اجرای حکم"]),
+    ("at_risk", "fa", 2): ("حکم اعدام", ["در خطر اجرای حکم"]),
+}
+
+# worn ink: fine speckle + mid-size broken patches + soft density patches, dark halo under the ink
+STAMP_FILTER = (
+    '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="worn" x="-15%" y="-15%" width="130%" height="130%" color-interpolation-filters="sRGB">'
+    '<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="1" seed="4" result="fine"/>'
+    '<feColorMatrix in="fine" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -16 0 0 0 12" result="h1"/>'
+    '<feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="2" seed="9" result="mid"/>'
+    '<feColorMatrix in="mid" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -22 0 0 0 16" result="h2"/>'
+    '<feTurbulence type="fractalNoise" baseFrequency="0.018" numOctaves="2" seed="13" result="coarse"/>'
+    '<feColorMatrix in="coarse" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0.6 0 0 0 0.68" result="patch"/>'
+    '<feComposite in="h1" in2="h2" operator="arithmetic" k1="1" result="hh"/>'
+    '<feComposite in="hh" in2="patch" operator="arithmetic" k1="1" result="mask"/>'
+    '<feComposite in="SourceGraphic" in2="mask" operator="in" result="ink"/>'
+    '<feGaussianBlur in="SourceAlpha" stdDeviation="8" result="b"/>'
+    '<feColorMatrix in="b" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.55 0" result="halo"/>'
+    '<feMerge><feMergeNode in="halo"/><feMergeNode in="ink"/></feMerge></filter></svg>')
+
+# fit the stamp text (main word fills the inner width) and place the stamp; runs before the screenshot
+STAMP_JS = """<script>
+document.fonts.ready.then(()=>{document.querySelectorAll('.mstamp').forEach(s=>{
+ const box=s.querySelector('.ink2'),cs=getComputedStyle(box);
+ const inner=box.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
+ const set=(els,f)=>els.forEach(x=>x.style.fontSize=f+'px'),wid=els=>Math.max(...els.map(x=>x.scrollWidth));
+ const m=[s.querySelector('.main')];set(m,100);const mf=100*inner*0.98/wid(m);set(m,mf);
+ const fa=s.classList.contains('fa');
+ const sm=[...s.querySelectorAll('.small')],dt=[s.querySelector('.date')];
+ let f=mf*(fa?.3:.42);set(sm,f);if(wid(sm)>inner)set(sm,f*inner/wid(sm));
+ f=mf*(fa?.32:.48);set(dt,f);if(wid(dt)>inner)set(dt,f*inner/wid(dt));
+ if(!s.classList.contains('single'))return;
+ const g=s.closest('.pblock'),gr=g.getBoundingClientRect(),r=g.querySelector('.pimg').getBoundingClientRect();
+ s.style.left=(r.right-gr.left-s.offsetWidth*0.72)+'px';s.style.top=(r.bottom-gr.top-s.offsetHeight-14)+'px';
+});document.body.dataset.stamped=1;});
+</script>"""
+
+
+def stamp_html(post, s, status: str, n: int) -> str:
+    """One red rubber stamp for the whole slide: date line, rule, main word, rule, 1-2 small lines."""
+    lang = s.get("stamp_lang", "en")
+    main, small = STAMP_TEXT[(status, lang, 1 if n == 1 else 2)]
+    small = s.get("stamp_lines_en" if lang == "en" else "stamp_lines") or small
+    if lang == "en":
+        date = " · ".join(x for x in [s.get("date_en", ""), s.get("place_en", "")] if x).upper()
+        txt = lambda x: e(x, digits=False)
+    else:
+        date = " · ".join(x for x in [s.get("date", ""), s.get("place", "")] if x)
+        txt = e
+    width = 432 if n == 1 else 520 if n in (2, 4) else 420
+    t = width * .022
+    v = (f"width:{width}px;transform:rotate({s.get('stamp_rotate', -4 if n == 1 else -3)}deg);--t:{t:.1f}px;--t2:{t/3:.1f}px;"
+         f"--g:{t*.7:.1f}px;--r:{width*.02:.1f}px;--rule:{t*.55:.1f}px;--pad:{width*.035:.1f}px {width*.045:.1f}px")
+    return (f'<div class="mstamp {lang} {"single" if n == 1 else "multi"}" style="{v}"><div class="back"></div><div class="ink" style="filter:url(#worn)"><div class="ink2">'
+            + (f'<div class="date">{txt(date)}</div><hr>' if date else "")
+            + f'<div class="main">{txt(main)}</div><hr>'
+            + "".join(f'<div class="small">{txt(x)}</div>' for x in small)
+            + "</div></div></div>")
 
 
 def portraits_html(post, s, base: Path) -> str:
-    """Memorial / warning cards: a photo (or a plain silhouette) per person, a stamp across each."""
+    """Memorial / warning cards: a photo (or a plain silhouette) per person and one red stamp for the slide.
+    Executed: black-and-white photos with a black mourning band across the corner. Death sentence: colour, no band."""
     status = s.get("status", "at_risk")
     d = {**PORTRAIT_DEFAULTS.get(status, PORTRAIT_DEFAULTS["at_risk"]), **{k: v for k, v in s.items() if v}}
     people = s.get("people") or []
-    top = d.get("stamp_top") or (d.get("date_en", "").upper() if status == "executed" else "")
-    stamp_inner = ((f'<small>{e(top, digits=False)}</small>' if top else "")
-                   + f'<b>{e(d.get("stamp_en"), digits=False).replace(chr(10), "<br>")}</b>'
-                   + f'<span>{e(d.get("stamp"))}</span>')
+    bw = status == "executed"
     cards = ""
     for p in people:
         ph = p.get("photo")
         src = (base / ph).resolve().as_uri() if ph else SILHOUETTE
         pos = p.get("photo_position", "50% 30%")
-        cards += (f'<figure class="pcard{"" if ph else " nophoto"}"><div class="pwrap"><div class="pimg">'
-                  f'<img src="{src}" alt="" style="object-position:{e(pos, digits=False)}"></div>'
-                  f'<div class="stamp st-{status}">{stamp_inner}</div></div>'
+        cards += (f'<figure class="pcard{"" if ph else " nophoto"}{" bw" if bw else ""}"><div class="pwrap"><div class="pimg">'
+                  f'<img src="{src}" alt="" style="object-position:{e(pos, digits=False)}">'
+                  + ('<div class="mourn"><i></i></div>' if bw else "") + '</div></div>'
                   f'<figcaption><div class="pnameen" dir="ltr">{e(p.get("name_en"), digits=False)}</div>'
                   f'<div class="pname">{e(p.get("name"))}</div>'
                   + (f'<div class="pnote">{e(p["note"])}</div>' if p.get("note") else "")
                   + "</figcaption></figure>")
     n = len(people)
-    cols = 1 if n == 1 else 2 if n in (2, 4) else 3
+    cols = 1 if n == 1 else 2 if n == 2 else 4 if n == 4 else 3
     out = en(d.get("title_en"), "div", "en h2en") + f'<h2>{e(d.get("title"))}</h2>'
     if d.get("subtitle_en"):
         out += f'<div class="psub en2" dir="ltr">{e(d["subtitle_en"], digits=False)}</div>'
     if d.get("subtitle"):
         out += f'<div class="psub fa2">{e(d["subtitle"])}</div>'
-    out += f'<div class="pgrid c{cols} n{n}">{cards}</div>'
-    where = " · ".join(x for x in [e(d.get("date")), e(d.get("place"))] if x)
-    where_en = " · ".join(x for x in [d.get("date_en", ""), d.get("place_en", "")] if x)
-    if where or where_en:
-        out += (f'<div class="pwhere"><span>{where}</span>'
-                + (f'<span class="dot">·</span><span dir="ltr">{e(where_en, digits=False)}</span>' if where_en else "") + "</div>")
+    out += (f'<div class="pblock">{STAMP_FILTER}<div class="pgrid c{cols} n{n}">{cards}</div>'
+            + (stamp_html(post, s, status, n) if n and s.get("stamp", True) is not False else "") + "</div>")
     out += (f'<div class="pfoot"><span dir="ltr">{e(d.get("footer_en"), digits=False)}</span>'
             f'<span>{e(d.get("footer"))}</span></div>')
     if d.get("photo_credit"):
         out += f'<div class="pcredit">{e(d["photo_credit"], digits=False)}</div>'
-    return out
+    return out + STAMP_JS
 
 
 def slide_html(post, s, idx, total, handle, emblem, base: Path) -> str:
