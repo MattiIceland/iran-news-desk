@@ -67,7 +67,7 @@ python3 scripts/desk.py new --from-lead <lead-id> --format carousel
 
 بعد `post.json` را پر کن:
 - `category`: یکی از execution، pahlavi، revolution، iran_politics یا news.
-- `slides`: هر فیلد فارسی یک **همزاد انگلیسی** با پسوند `_en` دارد، مثل `title_en`، `text_en`،
+- `slides`: هر فیلد فارسی یک **همزاد انگلیسی** با پسوند `_en` دارد (روی اسلاید انگلیسی اول و درشت‌تر می‌آید)، مثل `title_en`، `text_en`،
   `subtitle_en`، `kicker_en`، `items_en`، `name_en`، `city_en`، `charge_en`، `label_en` و `who_en`.
   جدول کامل در `references/design.md` است.
 - `caption_en` و `caption_fa`: متن کامل انگلیسی و ترجمه کامل فارسی آن. روی هم، با منبع و هشتگ‌ها،

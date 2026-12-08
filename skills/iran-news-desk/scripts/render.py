@@ -87,6 +87,11 @@ def flag(emblem: str, cls: str = "flagmark") -> str:
             f'<img src="{flag_emblem(emblem)}" alt=""></div>')
 
 
+def latin_digits(s) -> str:
+    """The big stat number is read with the English line, so it uses English digits."""
+    return str(s).translate(str.maketrans("۰۱۲۳۴۵۶۷۸۹٬", "0123456789,"))
+
+
 def en(s, tag: str = "div", cls: str = "en") -> str:
     return f'<{tag} class="{cls}" dir="ltr">{e(s, digits=False)}</{tag}>' if s else ""
 
@@ -148,17 +153,17 @@ def portraits_html(post, s, base: Path) -> str:
         cards += (f'<figure class="pcard{"" if ph else " nophoto"}"><div class="pwrap"><div class="pimg">'
                   f'<img src="{src}" alt="" style="object-position:{e(pos, digits=False)}"></div>'
                   f'<div class="stamp st-{status}">{stamp_inner}</div></div>'
-                  f'<figcaption><div class="pname">{e(p.get("name"))}</div>'
-                  f'<div class="pnameen" dir="ltr">{e(p.get("name_en"), digits=False)}</div>'
+                  f'<figcaption><div class="pnameen" dir="ltr">{e(p.get("name_en"), digits=False)}</div>'
+                  f'<div class="pname">{e(p.get("name"))}</div>'
                   + (f'<div class="pnote">{e(p["note"])}</div>' if p.get("note") else "")
                   + "</figcaption></figure>")
     n = len(people)
     cols = 1 if n == 1 else 2 if n in (2, 4) else 3
-    out = f'<h2>{e(d.get("title"))}</h2>' + en(d.get("title_en"), "div", "en h2en")
-    if d.get("subtitle"):
-        out += f'<div class="psub">{e(d["subtitle"])}</div>'
+    out = en(d.get("title_en"), "div", "en h2en") + f'<h2>{e(d.get("title"))}</h2>'
     if d.get("subtitle_en"):
         out += f'<div class="psub en2" dir="ltr">{e(d["subtitle_en"], digits=False)}</div>'
+    if d.get("subtitle"):
+        out += f'<div class="psub fa2">{e(d["subtitle"])}</div>'
     out += f'<div class="pgrid c{cols} n{n}">{cards}</div>'
     where = " · ".join(x for x in [e(d.get("date")), e(d.get("place"))] if x)
     where_en = " · ".join(x for x in [d.get("date_en", ""), d.get("place_en", "")] if x)
@@ -184,33 +189,34 @@ def slide_html(post, s, idx, total, handle, emblem, base: Path) -> str:
         if unconfirmed:
             inner += '<span class="badge-unconfirmed">تأییدنشده · <span dir="ltr">UNCONFIRMED</span></span>'
         if k:
-            inner += (f'<span class="kicker{" calm" if k in KICKERS_CALM else ""}">{e(k)}'
-                      + (f' <span class="sep">|</span> <span dir="ltr">{e(k_en, digits=False)}</span>' if k_en else "")
-                      + "</span>")
-        inner += f'<h1>{e(s.get("title"))}</h1>' + en(s.get("title_en"), "div", "en h1en")
+            inner += (f'<span class="kicker{" calm" if k in KICKERS_CALM else ""}">'
+                      + (f'<span dir="ltr">{e(k_en, digits=False)}</span> <span class="sep">|</span> ' if k_en else "")
+                      + f'{e(k)}</span>')
+        inner += en(s.get("title_en"), "div", "en h1en") + f'<h1>{e(s.get("title"))}</h1>'
         if s.get("subtitle"):
-            inner += f'<div class="sub">{e(s["subtitle"])}</div>' + en(s.get("subtitle_en"), "div", "en suben")
+            inner += en(s.get("subtitle_en"), "div", "en suben") + f'<div class="sub">{e(s["subtitle"])}</div>'
         d = dt.date.today()
-        inner += (f'<div class="date">{e(s.get("date") or jalali_label())}'
-                  f' · <span dir="ltr">{e(s.get("date_en") or d.strftime("%-d %B %Y"), digits=False)}</span></div>')
+        inner += (f'<div class="date"><span dir="ltr">{e(s.get("date_en") or d.strftime("%-d %B %Y"), digits=False)}</span>'
+                  f' · {e(s.get("date") or jalali_label())}</div>')
         src_fa = src_en = ""
     elif t == "quote":
-        inner += f'<div class="mark">«</div><blockquote>{e(s.get("text"))}</blockquote>'
-        inner += en(s.get("text_en"), "blockquote", "en qen")
-        inner += f'<div class="who">{e(s.get("who"))}' + (f' · <span dir="ltr">{e(s.get("who_en"), digits=False)}</span>' if s.get("who_en") else "") + "</div>"
+        inner += '<div class="mark">«</div>' + en(s.get("text_en"), "blockquote", "en qen")
+        inner += f'<blockquote>{e(s.get("text"))}</blockquote>'
+        inner += ('<div class="who">' + (f'<span dir="ltr">{e(s.get("who_en"), digits=False)}</span><br>' if s.get("who_en") else "")
+                  + f'<span class="whofa">{e(s.get("who"))}</span></div>')
         inner += f'<div class="where">{e(s.get("where"))}</div>'
         src_fa = src_en = ""
     elif t == "memorial":
         photo = s.get("photo")
         inner += (f'<img class="photo" src="{(base / photo).resolve().as_uri()}">' if photo
                   else f'<div class="noPhoto"><img src="{emblem}" alt=""></div>')
-        inner += f'<div class="name">{e(s.get("name"))}</div>' + en(s.get("name_en"), "div", "en nameen")
+        inner += en(s.get("name_en"), "div", "en nameen") + f'<div class="name">{e(s.get("name"))}</div>'
         meta = " · ".join(x for x in [f"{e(s['age'])} ساله" if s.get("age") else "", e(s.get("city")), e(s.get("date"))] if x)
         meta_en = " · ".join(x for x in [f"Age {s['age']}" if s.get("age") else "", s.get("city_en", ""), s.get("date_en", "")] if x)
-        inner += f'<div class="meta">{meta}' + (f'<br>اتهام: {e(s["charge"])}' if s.get("charge") else "") + "</div>"
         inner += en(" · ".join(x for x in [meta_en, f"Charge: {s['charge_en']}" if s.get("charge_en") else ""] if x), "div", "en metaen")
+        inner += f'<div class="meta">{meta}' + (f'<br>اتهام: {e(s["charge"])}' if s.get("charge") else "") + "</div>"
         if s.get("text"):
-            inner += f'<p class="text">{e(s["text"])}</p>' + en(s.get("text_en"), "p", "en texten")
+            inner += en(s.get("text_en"), "p", "en texten") + f'<p class="text">{e(s["text"])}</p>'
     elif t == "portraits":
         inner += portraits_html(post, s, base)
         src_fa = src_en = ""
@@ -222,34 +228,35 @@ def slide_html(post, s, idx, total, handle, emblem, base: Path) -> str:
         return f'<section class="slide video"><div class="flag"><i></i><i></i><i></i></div>{corner}</section>'
     elif t == "photo":
         if s.get("title"):
-            inner += f'<h2>{e(s["title"])}</h2>' + en(s.get("title_en"), "div", "en h2en")
+            inner += en(s.get("title_en"), "div", "en h2en") + f'<h2>{e(s["title"])}</h2>'
         pos = s.get("photo_position", "50% 50%")
         inner += (f'<figure class="pphoto"><img src="{(base / s["photo"]).resolve().as_uri()}" alt="" '
                   f'style="object-position:{e(pos, digits=False)}"></figure>')
         if s.get("caption"):
-            inner += f'<div class="pcap">{e(s["caption"])}</div>' + en(s.get("caption_en"), "div", "en pcapen")
+            inner += en(s.get("caption_en"), "div", "en pcapen") + f'<div class="pcap">{e(s["caption"])}</div>'
         if s.get("photo_credit"):
             inner += f'<div class="pcredit">{e(s["photo_credit"], digits=False)}</div>'
         src_fa = src_en = ""
     elif t == "stat":
-        inner += f'<div class="number">{e(s.get("number", ""))}</div><div class="label">{e(s.get("label"))}</div>'
-        inner += en(s.get("label_en"), "div", "en labelen")
+        inner += f'<div class="number">{e(latin_digits(s.get("number_en") or s.get("number", "")), digits=False)}</div>' + en(s.get("label_en"), "div", "en labelen")
+        inner += f'<div class="label">{e(s.get("label"))}</div>'
         if s.get("source"):
             src_fa, src_en = "منبع: " + s["source"], ("Source: " + s["source_en"]) if s.get("source_en") else ""
     elif t == "recap":
         items, items_en = s.get("items", []), s.get("items_en") or []
-        inner += f'<h2>{e(s.get("title"))}</h2>' + en(s.get("title_en"), "div", "en h2en") + "<ol>"
-        inner += "".join(f'<li><div>{e(x)}{en(items_en[j] if j < len(items_en) else "", "div", "en lien")}</div></li>'
+        inner += en(s.get("title_en"), "div", "en h2en") + f'<h2>{e(s.get("title"))}</h2>' + "<ol>"
+        inner += "".join(f'<li><div>{en(items_en[j] if j < len(items_en) else "", "div", "en lien")}<div class="lifa">{e(x)}</div></div></li>'
                          for j, x in enumerate(items)) + "</ol>"
     elif t == "cta":
-        inner += f'<p class="text">{e(s.get("text"))}</p>' + en(s.get("text_en"), "p", "en ctaen")
+        inner += en(s.get("text_en"), "p", "en ctaen") + f'<p class="text">{e(s.get("text"))}</p>'
         src_fa = src_en = ""
     else:
         if s.get("title"):
-            inner += f'<h2>{e(s["title"])}</h2>' + en(s.get("title_en"), "div", "en h2en")
-        inner += f'<p class="text">{e(s.get("text"))}</p>' + en(s.get("text_en"), "p", "en texten")
+            inner += en(s.get("title_en"), "div", "en h2en") + f'<h2>{e(s["title"])}</h2>'
+        inner += en(s.get("text_en"), "p", "en texten") + f'<p class="text">{e(s.get("text"))}</p>'
     if src_fa:
-        inner += f'<div class="src">{e(src_fa)}' + (f'<br><span dir="ltr">{e(src_en, digits=False)}</span>' if src_en else "") + "</div>"
+        inner += ('<div class="src">' + (f'<span dir="ltr">{e(src_en, digits=False)}</span><br>' if src_en else "")
+                  + f'{e(src_fa)}</div>')
     corner = (flag(emblem) + ribbon(post, "ribbon")) if t != "cover" else ""
     foot = f'<div class="foot"><span class="handle">{e(handle, digits=False)}</span><span>{num}</span></div>'
     return f'<section class="slide {t}"><div class="flag"><i></i><i></i><i></i></div>{corner}{inner}{foot}</section>'
