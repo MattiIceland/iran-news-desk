@@ -109,7 +109,9 @@ p.text { font-size: 42px; line-height: 1.8; white-space: pre-line; }
 .pgrid.c3 { grid-template-columns: repeat(3, 272px); }
 .pcard { display: flex; flex-direction: column; text-align: center; }
 .pimg { position: relative; overflow: hidden; border: 3px solid var(--gold); border-radius: 6px; background: #1a1b1f; aspect-ratio: 5 / 6; }
-.pgrid.c3.n6 .pimg, .pgrid.c3.n5 .pimg { aspect-ratio: 7 / 6; }
+.pgrid.c3.n6 .pimg, .pgrid.c3.n5 .pimg { aspect-ratio: 3 / 2; }
+.pgrid.c3.n6, .pgrid.c3.n5 { gap: 10px 22px; margin-top: 16px; }
+.pblock:has(.pgrid.n5) .mstamp.multi, .pblock:has(.pgrid.n6) .mstamp.multi { margin-top: 10px; }
 .pgrid.c3.n3 .pimg { aspect-ratio: 3 / 4; }
 .pgrid.c2.n4 .pimg { aspect-ratio: 4 / 3; }
 .pgrid.c1 .pimg, .pgrid.c2.n2 .pimg { aspect-ratio: 4 / 5; }

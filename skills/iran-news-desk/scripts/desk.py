@@ -35,6 +35,14 @@ EN_UNCONFIRMED = ("unconfirmed", "not been verified", "not independently verifie
 # the page never labels people by ethnicity: everyone is Iranian (see config/voice.md)
 ETHNIC = re.compile(r"(شهروند|زندانی|فعال|جوان|زن|مرد|کولبر|سوخت‌بر|معترض|هموطن)(ان|ی)?\s+(بلوچ|کرد|ترک|عرب|لر|ترکمن|آذری)"
                     r"|\b(Baluch|Baloch|Kurdish|Kurd|Arab|Azeri|Azerbaijani|Turkmen|Lor|Lur)\b", re.I)
+# The events of Dey 1404 / January 2026 are the Lion and Sun Revolution, never "protests" or an "uprising".
+DEY_PROTEST = re.compile(
+    r"(اعتراضات|اعتراض|خیزش|شورش|ناآرامی|معترض|معترضان)[^.،؛\n]{0,12}دی(‌|\s)?(ماه)?(\s*۱۴۰۴)?"
+    r"|January(\s+2026)?\s+(protests?|protesters?|uprising|unrest|riots?)"
+    r"|(protests?|protesters?|uprising|unrest|riots?)\s+(of|in)\s+January(\s+2026)?"
+    r"|January\s+2026\s+protester",
+    re.I)
+
 ANTIWAR = re.compile(r"نه\s*(به\s*)?جنگ|جنگ\s*‌?\s*افروز|ضد\s*جنگ|صلح\s*طلب|\bno\s+(to\s+)?war\b|\banti-?war\b|warmonger|\bstop\s+the\s+war\b|\bagainst\s+(the\s+)?war\b|علیه\s+جنگ|توقف\s+جنگ", re.I)
 NUMBER_WORDS = re.compile(r"\b(two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|dozens?)\b", re.I)
 EMOJI = re.compile("[\U0001F300-\U0001FAFF\u2600-\u27BF]")
@@ -224,6 +232,10 @@ def lint(post) -> tuple[list[str], list[str]]:
         err.append(f"anti-war slogan «{m.group(0)}»: «no to war» framing never appears on this page (voice.md). "
                    "Only exception: a post that criticises those making that call, and only when the user asked for it "
                    "(then set «antiwar_critique_ok»: true)")
+    m = DEY_PROTEST.search(alltext)
+    if m:
+        err.append(f"«{m.group(0)}»: the events of Dey 1404 / January 2026 are «انقلاب شیر و خورشید در دی ۱۴۰۴» / "
+                   "“the Lion and Sun Revolution in January 2026”, never protests, an uprising or unrest (voice.md)")
     if EMOJI.search(alltext):
         err.append("emoji found: this page never uses emoji")
     if cap.count("!") > 2:

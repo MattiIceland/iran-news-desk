@@ -18,6 +18,7 @@ Claude قبل از هر پیش‌نویس این فایل را می‌خواند
 | شاهزاده | ولیعهد شاهزاده رضا پهلوی (بار اول کامل؛ بعد «شاهزاده رضا پهلوی») | Crown Prince Reza Pahlavi |
 | حکومت | رژیم جمهوری اسلامی | the Islamic Republic regime |
 | جنبش | انقلاب ملی شیر و خورشید | the Lion and Sun Revolution |
+| رویدادهای دی ۱۴۰۴ | انقلاب شیر و خورشید در دی ۱۴۰۴ (هرگز «اعتراضات دی»، «خیزش دی»، «معترض دی»)؛ سرکوب = «سرکوب انقلاب شیر و خورشید در دی ۱۴۰۴» | the Lion and Sun Revolution in January 2026 (never "January protests", "uprising", "unrest"); the crackdown on the Lion and Sun Revolution |
 | زندانی سیاسی اعدام‌شده | جاویدنام … که با طناب دار رژیم جمهوری اسلامی به قتل رسید | political prisoner … , killed by the Islamic Republic regime's noose / hanged by the regime |
 | زندانی غیرسیاسی اعدام‌شده (قتل، مواد مخدر و …) | جان‌باخته | … lost their life to the regime's execution machine / was executed |
 
