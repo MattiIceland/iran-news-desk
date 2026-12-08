@@ -206,3 +206,4 @@ p.text { font-size: 33px; line-height: 1.75; color: var(--muted); margin-top: 22
 .portraits > .h2en { font-size: 52px; }
 .portraits > h2 { font-size: 34px; margin-bottom: 18px; }
 .stat .number { font-size: 230px; letter-spacing: -4px; }
+.lien { font-size: 36px; }
