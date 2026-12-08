@@ -204,7 +204,8 @@ def slide_html(post, s, idx, total, handle, emblem, base: Path) -> str:
         inner += f'<blockquote>{e(s.get("text"))}</blockquote>'
         inner += ('<div class="who">' + (f'<span dir="ltr">{e(s.get("who_en"), digits=False)}</span><br>' if s.get("who_en") else "")
                   + f'<span class="whofa">{e(s.get("who"))}</span></div>')
-        inner += f'<div class="where">{e(s.get("where"))}</div>'
+        inner += ('<div class="where">' + (f'<span dir="ltr">{e(s["where_en"], digits=False)}</span> · ' if s.get("where_en") else "")
+                  + f'{e(s.get("where"))}</div>')
         src_fa = src_en = ""
     elif t == "memorial":
         photo = s.get("photo")
@@ -254,6 +255,9 @@ def slide_html(post, s, idx, total, handle, emblem, base: Path) -> str:
         if s.get("title"):
             inner += en(s.get("title_en"), "div", "en h2en") + f'<h2>{e(s["title"])}</h2>'
         inner += en(s.get("text_en"), "p", "en texten") + f'<p class="text">{e(s.get("text"))}</p>'
+    if s.get("source") and t not in ("stat", "cover", "quote", "cta", "video"):
+        # a slide can name its own source (e.g. one fact from a different outlet than the rest)
+        src_fa, src_en = "منبع: " + s["source"], ("Source: " + s["source_en"]) if s.get("source_en") else ""
     if src_fa:
         inner += ('<div class="src">' + (f'<span dir="ltr">{e(src_en, digits=False)}</span><br>' if src_en else "")
                   + f'{e(src_fa)}</div>')
