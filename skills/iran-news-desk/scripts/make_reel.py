@@ -9,7 +9,8 @@ Each slide stays on screen long enough to read both languages (from its word cou
 with a slow push-in and a short cross-fade. Needs ffmpeg.
 
 Post fields used (optional):  "reel": {"music": "path.mp3", "music_volume": 0.6,
-                                        "seconds": [4, 6, ...], "silent_ok": true}"""
+                                        "seconds": [4, 6, ...], "silent_ok": true,
+                                        "cover_in_video": false}  # cover = thumbnail only"""
 from __future__ import annotations
 
 import argparse
@@ -66,6 +67,10 @@ def main() -> int:
         raise SystemExit("render the slides first: python3 render.py " + a.id)
 
     cfg = post.get("reel") or {}
+    if cfg.get("cover_in_video") is False and slides[0].get("type") == "cover":
+        # the cover is only the reel's thumbnail on Instagram (publish_instagram uses slide-01);
+        # the video itself opens straight on the next slide, e.g. footage first
+        files, slides = files[1:], slides[1:]
     clips = {}
     for i, s in enumerate(slides):
         if s.get("type") == "video":
