@@ -213,12 +213,11 @@ def lint(post) -> tuple[list[str], list[str]]:
             err.append("unconfirmed story: caption_fa must say so («این خبر هنوز تأیید نشده است»)")
         if not any(k in en.lower() for k in EN_UNCONFIRMED):
             err.append("unconfirmed story: caption_en must say so («This report has not been independently verified.»)")
-    if post.get("format") == "reel" and not post.get("reel", {}).get("music") and not post.get("reel", {}).get("silent_ok"):
-        theme = sorted((DATA_DIR / "music").glob("javidnam.*")) if (DATA_DIR / "music").is_dir() else []
-        if needs_ribbon(post) and not theme:
-            warn.append(f"Javidnam reel: the theme track (Violon, Toneloom) is missing; put it at {DATA_DIR / 'music' / 'javidnam.mp3'}")
-        elif not needs_ribbon(post):
-            warn.append("reel has no music file; add one with a licence you hold, or set reel.silent_ok")
+    if post.get("format") == "reel" and not post.get("reel", {}).get("music") and post.get("reel", {}).get("music") is not False:
+        mdir = DATA_DIR / "music"
+        if not (mdir.is_dir() and (list(mdir.glob("reel.*")) or (needs_ribbon(post) and list(mdir.glob("javidnam.*"))))):
+            warn.append(f"reel: the page's track is missing; put it at {DATA_DIR / 'music' / 'reel.mp3'} "
+                        "(it plays under the text cards only)")
     alltext = cap + " " + json.dumps(slides, ensure_ascii=False)
     m = ETHNIC.search(alltext)
     if m:

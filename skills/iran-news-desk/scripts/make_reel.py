@@ -82,9 +82,13 @@ def main() -> int:
                                   for i, s in enumerate(slides)]
     secs = [float(x) for x in secs][: len(files)]
     music = a.music or cfg.get("music")
-    if not music and cfg.get("music") is not False and needs_ribbon(post):
-        # Javidnam / political-prisoner reels: the page's own theme track, if one is installed
-        found = sorted(p for p in (DATA_DIR / "music").glob("javidnam.*")) if (DATA_DIR / "music").is_dir() else []
+    if not music and cfg.get("music") is not False:
+        # the page's own track (music/reel.*) under the text cards of every reel; Javidnam reels
+        # fall back to music/javidnam.* if no reel track is installed
+        mdir = DATA_DIR / "music"
+        found = sorted(mdir.glob("reel.*")) if mdir.is_dir() else []
+        if not found and needs_ribbon(post) and mdir.is_dir():
+            found = sorted(mdir.glob("javidnam.*"))
         music = str(found[0]) if found else None
     if music:
         music = str((post_dir(a.id) / music).resolve()) if not Path(music).is_absolute() else music
@@ -146,12 +150,12 @@ def main() -> int:
                      f"atrim=0:{secs[i] + FADE:.2f},adelay={int(at * 1000)}|{int(at * 1000)}[ca{i}]")
         alabels.append(f"[ca{i}]")
     if music:
-        # the music carries the text slides and silent footage; wherever a clip's own sound plays
-        # it drops almost to nothing (music_duck), so it is felt more than heard
+        # the music plays only under the page's own text cards: during footage it fades out
+        # completely (music_duck 0) and the clip's own sound, if any, carries that part
         vol = float(cfg.get("music_volume", 0.6))
-        duck = float(cfg.get("music_duck", 0.04))
+        duck = float(cfg.get("music_duck", 0.0))
         ramp = 0.5
-        windows = [(sum(secs[:i]), sum(secs[:i]) + secs[i]) for i in clip_audio]
+        windows = [(sum(secs[:i]), sum(secs[:i]) + secs[i]) for i in sorted(clip_in)]
         gain = "*".join(f"(1-{1 - duck:.3f}*clip((t-{a0 - ramp:.2f})/{ramp},0,1)*clip(({a1 + ramp:.2f}-t)/{ramp},0,1))"
                         for a0, a1 in windows) or "1"
         parts.append(f"[{music_in}:a]aresample=48000,atrim=0:{total:.2f},volume={vol},volume='{gain}':eval=frame,"
