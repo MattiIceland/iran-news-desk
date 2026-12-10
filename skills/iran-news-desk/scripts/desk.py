@@ -235,6 +235,11 @@ def lint(post) -> tuple[list[str], list[str]]:
     if m:
         err.append(f"«{m.group(0)}»: the events of Dey 1404 / January 2026 are «انقلاب شیر و خورشید در دی ۱۴۰۴» / "
                    "“the Lion and Sun Revolution in January 2026”, never protests, an uprising or unrest (voice.md)")
+    if re.search(r"نرگس\s*محمدی|Narges\s+Mohammadi", alltext, re.I):
+        err.append("Narges Mohammadi: the page never quotes or cites her (voice.md)")
+    ctas = [sl for sl in slides if sl.get("type") == "cta"]
+    if ctas and not any("این پست را برای دیگران بفرستید" in (sl.get("text") or "") for sl in ctas):
+        warn.append("the last slide (cta) should say «این پست را برای دیگران بفرستید.» / \"Send this post to others.\" (voice.md)")
     if EMOJI.search(alltext):
         err.append("emoji found: this page never uses emoji")
     if cap.count("!") > 2:
