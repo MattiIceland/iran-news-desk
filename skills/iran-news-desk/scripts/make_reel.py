@@ -114,8 +114,11 @@ def main() -> int:
         if i in clip_in:
             # the news clip fills the frame (a blurred copy behind it), the rendered overlay goes on top
             c = clip_in[i]
-            parts.append(f"[{c}:v]fps={FPS},split[c{i}a][c{i}b];"
-                         f"[c{i}a]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,boxblur=30:2,eq=brightness=-0.15[bg{i}];"
+            # "background": "dark" puts the clip on the page's dark colour instead of a blurred copy
+            # (for subtitled 16:9 masters, whose own background is already dark)
+            bgf = (f"[c{i}a]drawbox=c=0x080a10:t=fill,scale=1080:1920,setsar=1[bg{i}];" if s.get("background") == "dark" else
+                   f"[c{i}a]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,boxblur=30:2,eq=brightness=-0.15[bg{i}];")
+            parts.append(f"[{c}:v]fps={FPS},split[c{i}a][c{i}b];" + bgf +
                          f"[c{i}b]scale=1080:1920:force_original_aspect_ratio=decrease[fg{i}];"
                          f"[bg{i}][fg{i}]overlay=(W-w)/2:(H-h)/2[cv{i}];"
                          f"[{i}:v]format=rgba[ov{i}];[cv{i}][ov{i}]overlay=0:0,trim=duration={d + FADE:.2f},"
