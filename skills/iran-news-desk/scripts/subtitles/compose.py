@@ -3,7 +3,12 @@ import json,sys,subprocess,numpy as np
 from PIL import Image
 cues=json.load(open(sys.argv[1])); pdir=sys.argv[2]; vid=sys.argv[3]; out=sys.argv[4]
 logo=sys.argv[5] if len(sys.argv)>5 else None
-W,H,FPS=1920,1080,25; Y0=640; RH=H-Y0
+import os
+V=os.environ.get("LAYOUT")=="vertical"
+if V:  # the page's Instagram format: 1080x1920, video in the upper middle, subtitles right under it
+    W,H,FPS=1080,1920,25; VW,VH,VY=1080,608,560; BOXTOP=VY+VH; Y0=VY+VH-40; RH=H-Y0
+else:
+    W,H,FPS=1920,1080,25; Y0=640; RH=H-Y0
 dur=float(subprocess.run(["ffprobe","-v","error","-show_entries","format=duration","-of","csv=p=0",vid],capture_output=True,text=True).stdout)
 N=int(round(dur*FPS))
 def ss(x): x=min(max(x,0.0),1.0); return x*x*(3-2*x)
@@ -22,9 +27,15 @@ def shade_f(t):
     return v
 pngs=[np.asarray(Image.open(f"{pdir}/{c.get('img',i):04d}.png").convert("RGBA")).astype(np.float32)/255 for i,c in enumerate(cues)]
 cmd=["ffmpeg","-v","error","-y","-i",vid,"-f","rawvideo","-pix_fmt","rgba","-s",f"{W}x{RH}","-r",str(FPS),"-i","-"]
-VH=830; VW=round(VH*16/9/2)*2
-fc=(f"color=c=0x080a10:s={W}x{H}:r={FPS}[bg];[0:v]scale={VW}:{VH}:flags=lanczos,setsar=1[vv];"
-    f"[bg][vv]overlay=({W}-{VW})/2:0:shortest=1[v];[v][1:v]overlay=0:{Y0}:format=auto:shortest=1[o]")
+if V:
+    HF=str(__import__("pathlib").Path(""+str(__import__("pathlib").Path(__file__).resolve().parents[2]/"assets/fonts/Vazirmatn-500.ttf")+""))
+    fc=(f"color=c=0x0d0e10:s={W}x{H}:r={FPS}[bg];[0:v]scale={VW}:{VH}:flags=lanczos,setsar=1[vv];"
+        f"[bg][vv]overlay=0:{VY}:shortest=1,drawtext=fontfile={HF.replace('500','800')}:text='@matthiaskhatibi':fontsize=38:"
+        f"fontcolor=0xC9CBD1:x=w-tw-110:y=1826[v];[v][1:v]overlay=0:{Y0}:format=auto:shortest=1[o]")
+else:
+    VH=830; VW=round(VH*16/9/2)*2
+    fc=(f"color=c=0x080a10:s={W}x{H}:r={FPS}[bg];[0:v]scale={VW}:{VH}:flags=lanczos,setsar=1[vv];"
+        f"[bg][vv]overlay=({W}-{VW})/2:0:shortest=1[v];[v][1:v]overlay=0:{Y0}:format=auto:shortest=1[o]")
 if logo:
     cmd+=["-i",logo]; fc+=f";[2:v]scale=-1:104,format=rgba,colorchannelmixer=aa=0.9[lg];[o][lg]overlay=W-w-40:36[o]"
 cmd+=["-filter_complex",fc,"-map","[o]","-map","0:a","-c:v","libx264","-crf","18","-preset","medium","-pix_fmt","yuv420p","-c:a","aac","-b:a","192k","-movflags","+faststart",out]
@@ -40,7 +51,7 @@ for f in range(N):
         op=min(ss((t-c["start"])/0.2), ss((c["end"]-t)/0.2))
         rise=8*(1-ss((t-c["start"])/0.2))
         im=pngs[i]; h,w=im.shape[:2]
-        x0=(W-w)//2; y0=(H-40-h)-Y0+int(round(rise))
+        x0=(W-w)//2; y0=((BOXTOP if V else H-40-h))-Y0+int(round(rise))
         y1=min(y0+h,RH); hh=y1-y0
         src=im[:hh]; sa_=src[:,:,3:4]*op
         da=a[y0:y1,x0:x0+w]; dc=rgb[y0:y1,x0:x0+w]
