@@ -371,6 +371,10 @@ def main() -> int:
 
     # any re-render voids an earlier approval: the human approves what they saw, nothing else
     post["caption"] = compose_caption(post)
+    # the caption also goes out as a Word file: plain text loses its layout when copied
+    from caption_docx import write_caption_docx
+    write_caption_docx(post, post_dir(a.post_id) / "out" / "caption.docx")
+    (post_dir(a.post_id) / "out" / "caption.txt").write_text(post["caption"], encoding="utf-8")
     post["status"] = "ready"
     post.pop("approval", None)
     log_event(post, "rendered", slides=len(slides))
