@@ -237,6 +237,8 @@ def lint(post) -> tuple[list[str], list[str]]:
                    "“the Lion and Sun Revolution in January 2026”, never protests, an uprising or unrest (voice.md)")
     if re.search(r"نرگس\s*محمدی|Narges\s+Mohammadi", alltext, re.I):
         err.append("Narges Mohammadi: the page never quotes or cites her (voice.md)")
+    if re.search(r"بسیج|Basij", alltext, re.I) and not re.search(r"سپاه تروریستی|terrorist IRGC", alltext, re.I):
+        err.append("Basij: only as «نیروی بسیج، زیرمجموعهٔ سپاه تروریستی پاسداران…» / 'a branch of the terrorist IRGC' (voice.md)")
     ctas = [sl for sl in slides if sl.get("type") == "cta"]
     if ctas and not any("این پست را برای دیگران بفرستید" in (sl.get("text") or "") for sl in ctas):
         warn.append("the last slide (cta) should say «این پست را برای دیگران بفرستید.» / \"Send this post to others.\" (voice.md)")

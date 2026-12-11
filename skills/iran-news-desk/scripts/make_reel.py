@@ -38,13 +38,23 @@ def clip_seconds(path: Path, slide: dict) -> float:
 
 
 def read_seconds(slide: dict) -> float:
-    """Time to read the Persian and the English on one slide: ~3.2 words/s, between 3.5 and 9 s."""
-    words = 0
+    """Time for a viewer to read the whole slide in one language, never cut short.
+
+    A viewer reads either the Persian or the English, so the longer of the two counts:
+    about 2.3 words/s plus 2.5 s to settle, at least 4.5 s, at most 30 s."""
+    fa = en = 0
     for k, v in slide.items():
-        if k in ("type", "photo", "source_url", "video"):
+        if k in ("type", "photo", "source_url", "video", "status", "stamp", "photo_position", "background") \
+                or not isinstance(v, (str, list)):
             continue
-        words += len(re.findall(r"\S+", " ".join(v) if isinstance(v, list) else str(v)))
-    return max(3.5, min(9.0, 1.5 + words / 3.2))
+        n = len(re.findall(r"\S+", " ".join(map(str, v)) if isinstance(v, list) else v))
+        if k.endswith("_en"):
+            en += n
+        else:
+            fa += n
+    for p in slide.get("people") or []:
+        fa += len(str(p.get("name", "")).split()); en += len(str(p.get("name_en", "")).split())
+    return max(4.5, min(30.0, 2.5 + max(fa, en) / 2.3))
 
 
 def main() -> int:
