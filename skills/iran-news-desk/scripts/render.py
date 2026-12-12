@@ -79,6 +79,58 @@ def flag_image() -> str | None:
     return None
 
 
+# where the flag and ribbon sit on a video slide (1080x1920 boxes), in order of preference
+CORNERS = {"tl": (90, 190, 400, 350), "tr": (680, 190, 990, 350), "bl": (90, 1770, 400, 1910), "br": (680, 1770, 990, 1910)}
+
+
+def auto_corner(video: Path, slide: dict) -> str:
+    """Pick the corner where the flag and ribbon cover no face in the clip.
+
+    Samples about one frame a second, finds faces (OpenCV, frontal and profile), maps them onto the
+    1080x1920 reel frame the way make_reel.py lays the clip out, and returns the corner that a face
+    touches in the fewest frames (ties: tl, tr, bl, br). Without OpenCV it returns "tl"."""
+    try:
+        import cv2
+    except ImportError:
+        print("  ! opencv not installed: flag stays top-left on the video slide; check it is not on a face")
+        return "tl"
+    cap = cv2.VideoCapture(str(video))
+    fps = cap.get(cv2.CAP_PROP_FPS) or 25
+    n = int(cap.get(cv2.CAP_PROP_FRAME_COUNT) or 0)
+    w, h = cap.get(cv2.CAP_PROP_FRAME_WIDTH), cap.get(cv2.CAP_PROP_FRAME_HEIGHT)
+    if not (n and w and h):
+        return "tl"
+    if w / h < 0.7:   # 9:16 clip: fills the frame (cover)
+        sc = max(1080 / w, 1920 / h); ox, oy = (1080 - w * sc) / 2, (1920 - h * sc) / 2
+    else:             # landscape clip: fitted to the width, centred
+        sc = min(1080 / w, 1920 / h); ox, oy = (1080 - w * sc) / 2, (1920 - h * sc) / 2
+    cas = [cv2.CascadeClassifier(cv2.data.haarcascades + f) for f in
+           ("haarcascade_frontalface_default.xml", "haarcascade_profileface.xml")]
+    hits = {k: 0 for k in CORNERS}
+    step = max(1, int(fps))
+    for i in range(0, n, step):
+        cap.set(cv2.CAP_PROP_POS_FRAMES, i)
+        ok, fr = cap.read()
+        if not ok:
+            continue
+        g = cv2.equalizeHist(cv2.cvtColor(fr, cv2.COLOR_BGR2GRAY))
+        faces = []
+        for c in cas:
+            for img, flip in ((g, False), (cv2.flip(g, 1), True)):
+                for (x, y, fw, fh) in c.detectMultiScale(img, 1.1, 5, minSize=(int(w * .08), int(w * .08))):
+                    if flip:
+                        x = w - x - fw
+                    m = .25 * fw  # forehead, hair and chin around the detected box
+                    faces.append((ox + (x - m) * sc, oy + (y - m * 1.6) * sc, ox + (x + fw + m) * sc, oy + (y + fh + m) * sc))
+        for k, (a, b, c2, d) in CORNERS.items():
+            if any(fx0 < c2 and fx1 > a and fy0 < d and fy1 > b for fx0, fy0, fx1, fy1 in faces):
+                hits[k] += 1
+    cap.release()
+    best = min(CORNERS, key=lambda k: hits[k])
+    print(f"  video slide: flag corner {best} (frames with a face under each corner: {hits})")
+    return best
+
+
 def flag(emblem: str, cls: str = "flagmark") -> str:
     full = flag_image()
     if full:
@@ -284,7 +336,8 @@ def slide_html(post, s, idx, total, handle, emblem, base: Path) -> str:
         # footage: warning, caption and credit belong on the text slides around it.
         src_fa = src_en = ""
         corner = flag(emblem) + ribbon(post, "ribbon")
-        return f'<section class="slide video"><div class="flag"><i></i><i></i><i></i></div>{corner}</section>'
+        pos = s.get("corner") or auto_corner(base / s["video"], s)
+        return f'<section class="slide video corner-{pos}"><div class="flag"><i></i><i></i><i></i></div>{corner}</section>'
     elif t == "photo":
         if s.get("title"):
             inner += en(s.get("title_en"), "div", "en h2en") + f'<h2>{e(s["title"])}</h2>'

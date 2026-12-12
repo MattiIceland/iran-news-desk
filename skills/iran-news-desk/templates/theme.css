@@ -218,3 +218,10 @@ p.text { font-size: 33px; line-height: 1.75; color: var(--muted); margin-top: 22
 .portraits > h2 { font-size: 34px; margin-bottom: 18px; }
 .stat .number { font-size: 230px; letter-spacing: -4px; }
 .lien { font-size: 36px; }
+
+/* video slides: flag and ribbon move to the corner with no face in the clip (render.py auto_corner) */
+.story .video.corner-tr .flagmark { left: auto; right: calc(var(--pad) + 130px); }
+.story .video.corner-tr .ribbon, .story .video.corner-br .ribbon { left: auto; right: var(--pad); }
+.story .video.corner-br .flagmark { left: auto; right: calc(var(--pad) + 130px); }
+.story .video.corner-bl .flagmark, .story .video.corner-br .flagmark { top: 1800px; }
+.story .video.corner-bl .ribbon, .story .video.corner-br .ribbon { top: 1788px; }
