@@ -134,9 +134,8 @@ def main() -> int:
                          f"[{i}:v]format=rgba[ov{i}];[cv{i}][ov{i}]overlay=0:0,trim=duration={d + FADE:.2f},"
                          f"setsar=1,format=yuv420p[v{i}]")
             continue
-        # upscale first so the slow push-in is smooth, then back to 1080x1920
-        parts.append(f"[{i}:v]scale=2160:3840,zoompan=z='min(zoom+0.00035,1.04)':x='iw/2-(iw/zoom/2)':"
-                     f"y='ih/2-(ih/zoom/2)':d={frames}:s=1080x1920:fps={FPS},setsar=1,format=yuv420p[v{i}]")
+        # text cards stay perfectly still: any zoom resamples the letters every frame and blurs them
+        parts.append(f"[{i}:v]scale=1080:1920:flags=lanczos,fps={FPS},setsar=1,format=yuv420p[v{i}]")
     last, offset = "v0", 0.0
     for i in range(1, len(secs)):
         offset += secs[i - 1]
@@ -183,7 +182,7 @@ def main() -> int:
     out = reel_file(a.id)
     tmp = out.with_name("reel.tmp.mp4")  # partial files must never look like a finished reel
     cmd += ["-filter_complex", ";".join(parts), *maps, "-c:v", "libx264", "-profile:v", "high",
-            "-preset", "medium", "-crf", "19", "-r", str(FPS), "-pix_fmt", "yuv420p",
+            "-preset", "slow", "-crf", "14", "-r", str(FPS), "-pix_fmt", "yuv420p",
             "-movflags", "+faststart", "-t", f"{total:.2f}", str(tmp)]
     r = subprocess.run(cmd, capture_output=True, text=True)
     if r.returncode != 0 or not tmp.exists():
