@@ -5,7 +5,10 @@ cues=json.load(open(sys.argv[1])); pdir=sys.argv[2]; vid=sys.argv[3]; out=sys.ar
 logo=sys.argv[5] if len(sys.argv)>5 else None
 import os
 V=os.environ.get("LAYOUT")=="vertical"
-if V:  # the page's Instagram format: 1080x1920, video in the upper middle, subtitles right under it
+VF=os.environ.get("LAYOUT")=="vfull"  # a clip that is already 9:16: fills the frame, subtitles above Instagram's bottom bar
+if VF:
+    W,H,FPS=1080,1920,25; BOTTOM=int(os.environ.get("SUB_BOTTOM",H-300)); Y0=980; RH=H-Y0
+elif V:  # the page's Instagram format: 1080x1920, video in the upper middle, subtitles right under it
     W,H,FPS=1080,1920,25; VW,VH,VY=1080,608,560; BOXTOP=VY+VH; Y0=VY+VH-40; RH=H-Y0
 else:
     W,H,FPS=1920,1080,25; Y0=640; RH=H-Y0
@@ -27,7 +30,10 @@ def shade_f(t):
     return v
 pngs=[np.asarray(Image.open(f"{pdir}/{c.get('img',i):04d}.png").convert("RGBA")).astype(np.float32)/255 for i,c in enumerate(cues)]
 cmd=["ffmpeg","-v","error","-y","-i",vid,"-f","rawvideo","-pix_fmt","rgba","-s",f"{W}x{RH}","-r",str(FPS),"-i","-"]
-if V:
+if VF:
+    fc=(f"[0:v]scale={W}:{H}:force_original_aspect_ratio=increase:flags=lanczos,crop={W}:{H},fps={FPS},setsar=1[v];"
+        f"[v][1:v]overlay=0:{Y0}:format=auto:shortest=1[o]")
+elif V:
     HF=str(__import__("pathlib").Path(""+str(__import__("pathlib").Path(__file__).resolve().parents[2]/"assets/fonts/Vazirmatn-500.ttf")+""))
     fc=(f"color=c=0x0d0e10:s={W}x{H}:r={FPS}[bg];[0:v]scale={VW}:{VH}:flags=lanczos,setsar=1[vv];"
         f"[bg][vv]overlay=0:{VY}:shortest=1,drawtext=fontfile={HF.replace('500','800')}:text='@matthiaskhatibi':fontsize=38:"
@@ -51,7 +57,7 @@ for f in range(N):
         op=min(ss((t-c["start"])/0.2), ss((c["end"]-t)/0.2))
         rise=8*(1-ss((t-c["start"])/0.2))
         im=pngs[i]; h,w=im.shape[:2]
-        x0=(W-w)//2; y0=((BOXTOP if V else H-40-h))-Y0+int(round(rise))
+        x0=(W-w)//2; y0=((BOTTOM-h) if VF else (BOXTOP if V else H-40-h))-Y0+int(round(rise))
         y1=min(y0+h,RH); hh=y1-y0
         src=im[:hh]; sa_=src[:,:,3:4]*op
         da=a[y0:y1,x0:x0+w]; dc=rgb[y0:y1,x0:x0+w]
