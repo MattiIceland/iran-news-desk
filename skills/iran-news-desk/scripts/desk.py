@@ -31,7 +31,7 @@ URL = re.compile(r"https?://\S+")
 BILINGUAL = {"cover": ["kicker", "title", "subtitle"], "body": ["title", "text"], "quote": ["text"],
              "memorial": ["name", "city", "charge", "text"], "stat": ["label"], "recap": ["title", "items"],
              "cta": ["text"], "portraits": ["title", "subtitle", "place", "footer"], "photo": ["title", "caption"], "video": []}
-EN_UNCONFIRMED = ("unconfirmed", "not been verified", "not independently verified", "could not be verified")
+EN_UNCONFIRMED = ("unconfirmed", "not been verified", "not been independently verified", "not independently verified", "could not be verified")
 # the page never labels people by ethnicity: everyone is Iranian (see config/voice.md)
 ETHNIC = re.compile(r"(شهروند|زندانی|فعال|جوان|زن|مرد|کولبر|سوخت‌بر|معترض|هموطن)(ان|ی)?\s+(بلوچ|کرد|ترک|عرب|لر|ترکمن|آذری)"
                     r"|\b(Baluch|Baloch|Kurdish|Kurd|Arab|Azeri|Azerbaijani|Turkmen|Lor|Lur)\b", re.I)
