@@ -237,6 +237,12 @@ def lint(post) -> tuple[list[str], list[str]]:
                    "“the Lion and Sun Revolution in January 2026”, never protests, an uprising or unrest (voice.md)")
     if re.search(r"نرگس\s*محمدی|Narges\s+Mohammadi", alltext, re.I):
         err.append("Narges Mohammadi: the page never quotes or cites her (voice.md)")
+    if re.search(r"(?<!Persian )\bGulf\b", alltext):
+        err.append("'Gulf' alone: always 'the Persian Gulf' / 'Persian Gulf Cooperation Council' (voice.md)")
+    if re.search(r"(?<!terrorist )\bIRGC\b", alltext):
+        err.append("'IRGC' without 'terrorist': write 'the terrorist IRGC' (voice.md)")
+    if re.search(r"Mohseni-?Ejei|محسنی[‌ ]?اژه", alltext) and not re.search(r"blood of many Iranians|به خون بسیاری از ایرانیان", alltext):
+        err.append("Mohseni-Ejei: describe him as the regime's judiciary head whose hands are stained with Iranians' blood (voice.md)")
     if re.search(r"بسیج|Basij", alltext, re.I) and not re.search(r"سپاه تروریستی|terrorist IRGC", alltext, re.I):
         err.append("Basij: only as «نیروی بسیج، زیرمجموعهٔ سپاه تروریستی پاسداران…» / 'a branch of the terrorist IRGC' (voice.md)")
     ctas = [sl for sl in slides if sl.get("type") == "cta"]

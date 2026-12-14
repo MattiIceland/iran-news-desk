@@ -73,6 +73,12 @@ Claude قبل از هر پیش‌نویس این فایل را می‌خواند
 
 **هرگز:** از نرگس محمدی هیچ نقل‌قول، خبر یا ارجاعی در پست‌ها نیاید.
 
+**سپاه:** در فارسی «سپاه تروریستی پاسداران» و در انگلیسی همیشه "the terrorist IRGC" (هر بار که IRGC می‌آید، "terrorist" پیش از آن).
+
+**خلیج فارس:** همیشه «خلیج فارس» / "the Persian Gulf"؛ هرگز "the Gulf" یا "Gulf" تنها. شورای همکاری: «شورای همکاری خلیج فارس» / "the Persian Gulf Cooperation Council".
+
+**محسنی‌اژه‌ای:** همیشه «رییس قوهٔ قضاییهٔ رژیم که دستش به خون بسیاری از ایرانیان آغشته است» / "head of the regime's judiciary, whose hands are stained with the blood of many Iranians".
+
 **بسیج:** خبرهای داخلی بسیج (تغییر ساختار، فرماندهان و مانند آن) پوشش داده نمی‌شود. اگر نام بسیج ناچار در خبری آمد، همیشه این‌طور معرفی شود: «نیروی بسیج، زیرمجموعهٔ سپاه تروریستی پاسداران که فعالانه در سرکوب و کشتار ایرانیان مشارکت دارد» / "the Basij, a branch of the terrorist IRGC that takes an active part in repressing and killing Iranians".
 
 **واژگان پرتکرار:** جاویدنامان / Javidnam، انقلاب ملی شیر و خورشید / the Lion and Sun Revolution،
