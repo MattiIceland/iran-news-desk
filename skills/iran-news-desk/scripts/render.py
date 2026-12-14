@@ -245,11 +245,33 @@ def stamp_html(post, s, status: str, n: int) -> str:
     t = width * .022
     v = (f"width:{width}px;transform:rotate({s.get('stamp_rotate', -4 if n == 1 else -3)}deg);--t:{t:.1f}px;--t2:{t/3:.1f}px;"
          f"--g:{t*.7:.1f}px;--r:{width*.02:.1f}px;--rule:{t*.55:.1f}px;--pad:{width*.035:.1f}px {width*.045:.1f}px")
-    return (f'<div class="mstamp {lang} {"single" if n == 1 else "multi"}" style="{v}"><div class="back"></div><div class="ink" style="filter:url(#worn)"><div class="ink2">'
+    pos = s.get("stamp_pos") or "top"
+    return (f'<div class="mstamp {lang} {"single" if n == 1 else "multi"} at-{pos}" style="{v}"><div class="back"></div><div class="ink" style="filter:url(#worn)"><div class="ink2">'
             + (f'<div class="date">{txt(date)}</div><hr>' if date else "")
             + f'<div class="main">{txt(main)}</div><hr>'
             + "".join(f'<div class="small">{txt(x)}</div>' for x in small)
             + "</div></div></div>")
+
+
+def stamp_pos_for(photo: Path) -> str:
+    """Stamp over the top or the bottom of a single portrait: never over the face.
+    Finds the face (OpenCV); a face in the upper half sends the stamp to the bottom. No face found: bottom."""
+    try:
+        import cv2
+        img = cv2.imread(str(photo))
+        g = cv2.equalizeHist(cv2.cvtColor(img, cv2.COLOR_BGR2GRAY))
+        h = g.shape[0]
+        c = cv2.CascadeClassifier(cv2.data.haarcascades + "haarcascade_frontalface_default.xml")
+        faces = c.detectMultiScale(g, 1.1, 5, minSize=(int(g.shape[1] * .08),) * 2)
+    except Exception:
+        return "bottom"
+    if len(faces) == 0:
+        return "bottom"
+    x, y, fw, fh = max(faces, key=lambda f: f[2] * f[3])  # the biggest face is the person; smaller hits are noise
+    cy = (y + fh / 2) / h
+    pos = "top" if cy > .55 else "bottom"
+    print(f"  portrait: face centre at {cy:.0%} of the photo height, stamp {pos}")
+    return pos
 
 
 def portraits_html(post, s, base: Path) -> str:
@@ -272,6 +294,8 @@ def portraits_html(post, s, base: Path) -> str:
                   + (f'<div class="pnote">{e(p["note"])}</div>' if p.get("note") else "")
                   + "</figcaption></figure>")
     n = len(people)
+    if n == 1 and not s.get("stamp_pos") and people[0].get("photo"):
+        s = {**s, "stamp_pos": stamp_pos_for(base / people[0]["photo"])}
     cols = 1 if n == 1 else 2 if n == 2 else 4 if n == 4 else 3
     out = en(d.get("title_en"), "div", "en h2en") + f'<h2>{e(d.get("title"))}</h2>'
     if d.get("subtitle_en"):

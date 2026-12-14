@@ -225,3 +225,6 @@ p.text { font-size: 33px; line-height: 1.75; color: var(--muted); margin-top: 22
 .story .video.corner-br .flagmark { left: auto; right: calc(var(--pad) + 130px); }
 .story .video.corner-bl .flagmark, .story .video.corner-br .flagmark { top: 1800px; }
 .story .video.corner-bl .ribbon, .story .video.corner-br .ribbon { top: 1788px; }
+
+/* single portrait: stamp at the bottom of the photo when the face is in the upper half (render.py stamp_pos_for) */
+.mstamp.single.at-bottom { top: auto; bottom: 150px; }
