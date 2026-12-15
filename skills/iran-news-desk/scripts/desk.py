@@ -239,6 +239,10 @@ def lint(post) -> tuple[list[str], list[str]]:
         err.append("Narges Mohammadi: the page never quotes or cites her (voice.md)")
     if re.search(r"(?<!Persian )\bGulf\b", alltext):
         err.append("'Gulf' alone: always 'the Persian Gulf' / 'Persian Gulf Cooperation Council' (voice.md)")
+    if re.search(r"سپاه(?![\u200c ]*تروریستی)(?!ی)", alltext):
+        err.append("«سپاه» بدون «تروریستی»: همیشه «سپاه تروریستی پاسداران» (voice.md)")
+    if re.search(r"محسن رضایی|Mohsen Rezaei|Mohsen Rezaee", alltext) and not re.search(r"سردار سپاه تروریستی|commander of the terrorist IRGC", alltext):
+        err.append("Mohsen Rezaei: describe him as a commander of the terrorist IRGC (voice.md)")
     if re.search(r"(?<!terrorist )\bIRGC\b", alltext):
         err.append("'IRGC' without 'terrorist': write 'the terrorist IRGC' (voice.md)")
     if re.search(r"Mohseni-?Ejei|محسنی[‌ ]?اژه", alltext) and not re.search(r"blood of many Iranians|به خون بسیاری از ایرانیان", alltext):
