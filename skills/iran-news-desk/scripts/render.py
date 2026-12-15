@@ -220,10 +220,10 @@ document.fonts.ready.then(()=>{document.querySelectorAll('.mstamp').forEach(s=>{
  const set=(els,f)=>els.forEach(x=>x.style.fontSize=f+'px'),wid=els=>Math.max(...els.map(x=>x.scrollWidth));
  const m=[s.querySelector('.main')];set(m,100);const mf=100*inner*0.98/wid(m);set(m,mf);
  const fa=s.classList.contains('fa');
- const sm=[...s.querySelectorAll('.small')],dt=[s.querySelector('.date')];
+ const sm=[...s.querySelectorAll('.small')],dt=[s.querySelector('.date')].filter(Boolean);
  let f=mf*(fa?.3:.42);set(sm,f);if(wid(sm)>inner)set(sm,f*inner/wid(sm));
- f=mf*(fa?.32:.48);set(dt,f);if(wid(dt)>inner)set(dt,f*inner/wid(dt));
- if(!s.classList.contains('single'))return;
+ if(dt.length){f=mf*(fa?.32:.48);set(dt,f);if(wid(dt)>inner)set(dt,f*inner/wid(dt));}
+ if(!s.classList.contains('single')||s.classList.contains('tstamp'))return;
  const g=s.closest('.pblock'),gr=g.getBoundingClientRect(),r=g.querySelector('.pimg').getBoundingClientRect();
  s.style.left=(r.right-gr.left-s.offsetWidth*0.72)+'px';s.style.top=(r.bottom-gr.top-s.offsetHeight-14)+'px';
 });document.body.dataset.stamped=1;});
@@ -366,8 +366,29 @@ def slide_html(post, s, idx, total, handle, emblem, base: Path) -> str:
         if s.get("title"):
             inner += en(s.get("title_en"), "div", "en h2en") + f'<h2>{e(s["title"])}</h2>'
         pos = s.get("photo_position", "50% 50%")
-        inner += (f'<figure class="pphoto"><img src="{(base / s["photo"]).resolve().as_uri()}" alt="" '
-                  f'style="object-position:{e(pos, digits=False)}"></figure>')
+        tall = ""
+        try:  # a portrait-shaped photo (a face) keeps its shape: never squeezed into a strip across the eyes
+            from PIL import Image as _Im
+            with _Im.open(base / s["photo"]) as _im:
+                tall = " tall" if _im.height > _im.width * 0.85 else ""
+        except Exception:
+            pass
+        fig = (f'<figure class="pphoto{tall}"><img src="{(base / s["photo"]).resolve().as_uri()}" alt="" '
+               f'style="object-position:{e(pos, digits=False)}"></figure>')
+        if s.get("terrorist"):
+            # regime officials: a red TERRORIST stamp over the lower part of the photo, never over the face
+            w = 320
+            t = w * .022
+            v = (f"width:{w}px;transform:translateX(-50%) rotate({s.get('stamp_rotate', -6)}deg);--t:{t:.1f}px;--t2:{t/3:.1f}px;"
+                 f"--g:{t*.7:.1f}px;--r:{w*.02:.1f}px;--rule:{t*.55:.1f}px;--pad:{w*.035:.1f}px {w*.045:.1f}px")
+            # terrorist: "regime" (officials) or "irgc" (IRGC commanders), wording fixed by the page owner
+            lines = s.get("stamp_lines_en") or (["MEMBER OF", "IRGC TERRORIST ENTITY"] if s.get("terrorist") == "irgc"
+                                                else ["OF THE ISLAMIC", "REPUBLIC REGIME"])
+            stamp = (f'<div class="mstamp en single tstamp" style="{v}"><div class="back"></div><div class="ink" style="filter:url(#worn)"><div class="ink2">'
+                     f'<div class="main">TERRORIST</div><hr>' + "".join(f'<div class="small">{e(x, digits=False)}</div>' for x in lines)
+                     + "</div></div></div>")
+            fig = f'<div class="tblock{tall}">{STAMP_FILTER}{fig}{stamp}</div>' + STAMP_JS
+        inner += fig
         if s.get("caption"):
             inner += en(s.get("caption_en"), "div", "en pcapen") + f'<div class="pcap">{e(s["caption"])}</div>'
         if s.get("photo_credit"):

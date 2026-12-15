@@ -228,3 +228,11 @@ p.text { font-size: 33px; line-height: 1.75; color: var(--muted); margin-top: 22
 
 /* single portrait: stamp at the bottom of the photo when the face is in the upper half (render.py stamp_pos_for) */
 .mstamp.single.at-bottom { top: auto; bottom: 150px; }
+
+/* portrait-shaped photos on photo slides: fixed height, natural shape, centred (render.py) */
+.pphoto.tall { flex: none; width: auto; height: 430px; max-height: 430px; aspect-ratio: 4 / 5; align-self: center; }
+
+/* regime officials on photo slides: TERRORIST stamp across the bottom of the photo (render.py) */
+.tblock { position: relative; display: flex; flex-direction: column; width: 100%; flex: 1 1 auto; min-height: 0; }
+.tblock.tall { flex: none; align-self: center; width: auto; }
+.tblock .tstamp { top: auto; bottom: 10px; left: 50%; }
