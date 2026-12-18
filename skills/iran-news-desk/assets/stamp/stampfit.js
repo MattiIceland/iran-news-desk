@@ -1,0 +1,2 @@
+function fitStamps(){document.querySelectorAll('.rs').forEach(r=>{const w=r.clientWidth-parseFloat(getComputedStyle(r).paddingLeft)*2;
+ r.querySelectorAll('.ln').forEach(l=>{l.style.display='inline-block';let fs=parseFloat(getComputedStyle(l).fontSize);for(let k=0;k<60;k++){const lw=l.getBoundingClientRect().width/ (r.getBoundingClientRect().width/r.offsetWidth);if(Math.abs(lw-w)<2)break;fs*=w/lw;l.style.fontSize=fs+'px';}l.style.display='block';});});}
