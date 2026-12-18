@@ -140,3 +140,8 @@ Claude قبل از هر پیش‌نویس این فایل را می‌خواند
 - اندازه حدود ۴۰٪ عرض عکس؛ هرگز روی صورت نیفتد، روی سینه و شانه.
 - متن‌ها: «UPHELD BY THE SUPREME COURT / DEATH SENTENCE / رویداد · شهر»؛ «نام · سمت / TERRORIST / OF THE ISLAMIC REPUBLIC REGIME»؛ برای سرداران سپاه «MEMBER OF IRGC TERRORIST ENTITY»؛ «EXECUTED» فقط با تأیید اجرای حکم.
 - تاریخ روی مهر فقط وقتی تاریخ حکم یا اجرا معلوم است.
+
+## جاویدنامان در متن انگلیسی (۲۷ آذر ۱۴۰۵)
+- عنوان انگلیسی: «OUR FALLEN» (مثلاً «BIRTHDAYS OF OUR FALLEN»)، با خط کوچک «KILLED BY THE ISLAMIC REPUBLIC · JANUARY 2026». فارسی همان «جاویدنام» می‌ماند.
+- «Patriots» و «Martyrs» به کار نمی‌رود.
+- در متن انگلیسی، بار اول: Javidnam ("those whose names live forever")، بعد از آن Javidnam یا "the fallen".
