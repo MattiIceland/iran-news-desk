@@ -142,6 +142,6 @@ Claude قبل از هر پیش‌نویس این فایل را می‌خواند
 - تاریخ روی مهر فقط وقتی تاریخ حکم یا اجرا معلوم است.
 
 ## جاویدنامان در متن انگلیسی (۲۷ آذر ۱۴۰۵)
-- عنوان انگلیسی: «OUR FALLEN» (مثلاً «BIRTHDAYS OF OUR FALLEN»)، با خط کوچک «KILLED BY THE ISLAMIC REPUBLIC · JANUARY 2026». فارسی همان «جاویدنام» می‌ماند.
+- عنوان انگلیسی: «OUR FALLEN» (مثلاً «BIRTHDAYS OF OUR FALLEN»)، با خط کوچک «KILLED BY THE ISLAMIC REPUBLIC REGIME / LION AND SUN REVOLUTION · JANUARY 2026». فارسی همان «جاویدنام» می‌ماند.
 - «Patriots» و «Martyrs» به کار نمی‌رود.
 - در متن انگلیسی، بار اول: Javidnam ("those whose names live forever")، بعد از آن Javidnam یا "the fallen".
